@@ -274,8 +274,16 @@ html[lang=ja] .nav nav a{font-size:14px}
 
 @media (max-width:860px){
   .split{grid-template-columns:minmax(0,1fr);padding:96px 20px;gap:24px}
-  .split .stage{position:relative;top:auto;order:-1;height:36svh;min-height:240px}
-  .hero{grid-template-rows:minmax(0,1fr) auto;height:82svh;min-height:480px;padding-bottom:20px}
+  .split .stage{position:relative;top:auto;height:36svh;min-height:240px}
+  /* heading and lead first, then the picture, then the list it belongs to */
+  .split{display:flex;flex-direction:column;gap:0}
+  .split > div:first-child{display:contents}
+  .split > div:first-child > *{order:1}
+  .split > div:first-child > :is(h2,.subh,.lead){order:-2}
+  .split .stage{order:-1;margin:4px 0 20px}
+  .contact .split .stage{order:-3;margin:0 0 8px}
+  .hero{grid-template-rows:auto auto;height:auto;min-height:0;padding:72px 20px 8px;gap:18px}
+  .hero .stage{height:clamp(270px,40svh,350px)}
   .work{padding-top:96px}
   .acc{flex-direction:column;height:auto;min-height:0;padding-inline:16px}
   .panel{flex:none;height:84px}
@@ -2001,6 +2009,8 @@ async function init3D(){
   }, { passive: true });
   hero.addEventListener('pointerdown', e => { ptr.x = e.clientX; ptr.y = e.clientY; ptr.burst = 1; });
   document.addEventListener('pointerleave', () => { ptr.in = false; });
+  addEventListener('pointerup', e => { if(e.pointerType !== 'mouse') ptr.in = false; }, { passive: true });
+  addEventListener('pointercancel', () => { ptr.in = false; }, { passive: true });
 
   const ray = new THREE.Raycaster(), ndc = new THREE.Vector2(), plane = new THREE.Plane(new THREE.Vector3(0, 0, 1), 0), hit = new THREE.Vector3(), v3 = new THREE.Vector3();
   const hotEl = $('#hot');
@@ -2042,8 +2052,11 @@ async function init3D(){
     }
     if(isCase && isMobile()){ cxp = r.left + r.width * (mode === 'c-stack' ? 0.36 : 0.5); cyp = r.top + r.height * 0.56; bw = r.width * (mode === 'c-stack' ? 0.7 : 0.94); bh = r.height * 0.85; }
     if((section === 'exp' || section === 'hw') && !isCase && !(st.stage.classList.contains('spot'))){ bh -= 30; cyp -= 15; }
-    if(mode === 'name') cyp += bh * (LANG === 'ja' ? 0.035 : 0.075);   // leave room under the mine strip
-    if(!isCase && mode !== 'name' && section !== 'work') cyp = Math.min(vh * 0.8, Math.max(vh * 0.2, cyp));
+    if(mode === 'name'){
+      if(isMobile()){ const ja = LANG === 'ja', hp = Math.min(bw * (ja ? 0.34 : 0.47) * nameH, bh * (ja ? 0.34 : 0.42)); cyp = r.bottom - hp - 6; }
+      else cyp += bh * (LANG === 'ja' ? 0.035 : 0.075);   // leave room under the mine strip
+    }
+    if(!isCase && mode !== 'name' && section !== 'work' && !isMobile()) cyp = Math.min(vh * 0.8, Math.max(vh * 0.2, cyp));
     const tx = (cxp - vw / 2) * wpp, ty = -(cyp - vh / 2) * wpp;
     let ts;
     if(mode === 'name') ts = Math.min(bw * wpp * (LANG === 'ja' ? 0.34 : 0.47), bh * wpp * (LANG === 'ja' ? 0.34 : 0.42) / nameH);
@@ -2329,9 +2342,10 @@ fromHash();
     const stTop = sr.top - hr.top, cy = stTop + sr.height / 2;
     let nameTop;
     if(root.classList.contains('no-gl')){ const f = $('.fallback-name'); nameTop = f.getBoundingClientRect().top - hr.top; }
-    else { const ja = LANG === 'ja', nh = st.nameH || 0.2; nameTop = cy - Math.min(sr.width * (ja ? 0.34 : 0.47) * nh, sr.height * (ja ? 0.34 : 0.42)); }
+    else { const ja = LANG === 'ja', nh = st.nameH || 0.2, hp = Math.min(sr.width * (ja ? 0.34 : 0.47) * nh, sr.height * (ja ? 0.34 : 0.42));
+      nameTop = isMobile() ? sr.bottom - hr.top - 2 * hp - 6 : cy - hp; }
     const bottom = Math.round(nameTop - Math.max(10, sr.height * 0.02));
-    const topY = Math.round(Math.max(64, bottom - Math.min(240, sr.height * 0.5)));
+    const topY = Math.round(Math.max(64, bottom - Math.min(240, sr.height * (isMobile() ? 0.66 : 0.5))));
     W = Math.round(hr.width); H = Math.max(0, bottom - topY);
     dpr = Math.min(devicePixelRatio || 1, 2);
     cv.style.top = topY + 'px'; cv.style.height = H + 'px';
