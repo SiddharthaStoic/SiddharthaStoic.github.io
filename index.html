@@ -1,0 +1,2382 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Siddhartha, engineer</title>
+<meta name="claude:search" content="A bilingual English and Japanese portfolio site for an engineer, with one Three.js particle scene behind the page. The name is drawn in dithered particles that scatter under the cursor, and the particles morph into a haul truck, drone, DNA helix and project shapes, and into a star map of research papers. It looks like a two-ink risograph print: ultramarine and fluoro pink on cool grey paper. Includes a project accordion, exploded-view case studies, an experience timeline, a publications constellation with topic filters, skills and contact.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#E8E9EE">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@50..150,300..900&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Zen+Kaku+Gothic+New:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme:light;
+  --bg:#E8E9EE; --paper:#F5F5F8; --ink:#14153A; --muted:#4B4D6B; --line:#C3C5D3;
+  --dot:#2B36E6; --on-dot:#F5F5F8; --hot:#F0367F; --on-hot:#14153A;
+  --disp:"Anybody", "Zen Kaku Gothic New", "Arial Narrow", system-ui, sans-serif;
+  --text:"Atkinson Hyperlegible", "Zen Kaku Gothic New", system-ui, sans-serif;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme=light]){
+    color-scheme:dark;
+    --bg:#0F1030; --paper:#17183F; --ink:#ECEDF7; --muted:#A9ABCB; --line:#2E3060;
+    --dot:#8D99FF; --on-dot:#0F1030; --hot:#FF5FA0; --on-hot:#0F1030;
+  }
+}
+:root[data-theme=dark]{
+  color-scheme:dark;
+  --bg:#0F1030; --paper:#17183F; --ink:#ECEDF7; --muted:#A9ABCB; --line:#2E3060;
+  --dot:#8D99FF; --on-dot:#0F1030; --hot:#FF5FA0; --on-hot:#0F1030;
+}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 var(--text);overflow-x:clip;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+button{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--hot);outline-offset:3px}
+h1,h2,h3{font-family:var(--disp);font-weight:700;line-height:1.05;margin:0}
+h2{font-size:clamp(34px,5vw,52px);font-stretch:112%;letter-spacing:-.01em;text-wrap:balance}
+h3{font-size:22px;font-stretch:100%;font-weight:650}
+p{margin:0}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+#gl{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;display:block}
+
+/* nav */
+.nav{position:fixed;top:12px;left:12px;right:12px;z-index:10;display:flex;justify-content:space-between;align-items:center;gap:12px;pointer-events:none}
+.nav a{pointer-events:auto;text-decoration:none;display:inline-flex;align-items:center;min-height:44px;padding:0 14px;background:var(--bg);border-radius:2px;white-space:nowrap}
+.mark{font-family:var(--disp);font-weight:800;font-stretch:125%;font-size:18px}
+.nav-r{display:flex;align-items:center;gap:6px}
+.nav nav{display:flex;gap:0;background:var(--bg);border-radius:2px;pointer-events:auto}
+.nav nav a{font-size:15px;color:var(--muted)}
+.nav nav a:hover,.nav nav a[aria-current=true]{color:var(--ink);box-shadow:inset 0 -2px 0 var(--dot)}
+.lang{pointer-events:auto;display:inline-grid;place-items:center;width:44px;height:44px;border:0;padding:0;background:var(--bg);border-radius:2px;cursor:pointer;color:var(--ink);transition:color .15s}
+.lang:hover{color:var(--dot)}
+.lang svg{width:22px;height:22px}
+
+main{position:relative;z-index:1}
+section{position:relative}
+.wrap{max-width:1240px;margin:0 auto;padding-inline:24px}
+
+/* hero */
+.hero{height:100svh;min-height:520px;display:grid;grid-template-rows:1fr auto;padding:84px 24px 40px;touch-action:pan-y;cursor:crosshair}
+.hero .stage{min-height:0}
+.hero-copy{max-width:640px;margin:0 auto;text-align:center;display:grid;gap:14px;cursor:auto}
+.pitch{font-size:clamp(21px,2.5vw,28px);line-height:1.3;font-weight:400;text-wrap:balance}
+.meta{color:var(--muted);font-size:18px}
+.mine{position:absolute;left:0;top:0;width:100%;height:0;pointer-events:none;display:block;z-index:0}
+.fallback-name{display:none;font-size:clamp(56px,14vw,180px);font-stretch:125%;font-weight:900;text-align:center;align-self:center;color:var(--dot)}
+.no-gl .fallback-name{display:block}
+.no-gl .hint{display:none}
+
+/* work */
+.work{padding:120px 0 80px}
+.work-head{display:flex;justify-content:space-between;align-items:end;gap:24px;flex-wrap:wrap;margin-bottom:36px}
+.work-head p{color:var(--muted);max-width:36ch}
+.acc{display:flex;gap:10px;height:min(74vh,700px);min-height:440px;max-width:1240px;margin:0 auto;padding-inline:24px}
+.panel{flex:1 1 0;position:relative;border:0;border-radius:2px;background:var(--f);color:var(--ft);cursor:pointer;text-align:left;padding:0;overflow:hidden;
+  transition:flex-grow .5s cubic-bezier(.2,.75,.2,1),background-color .3s,height .45s cubic-bezier(.2,.75,.2,1)}
+.panel.on{flex-grow:3.4;background:transparent;box-shadow:inset 0 0 0 2px var(--f);color:var(--ink)}
+.p-v{position:absolute;left:20px;bottom:22px;writing-mode:vertical-rl;transform:rotate(180deg);font:700 30px/1 var(--disp);font-stretch:90%;white-space:nowrap;transition:opacity .2s}
+.panel.on .p-v{opacity:0}
+.p-body{position:absolute;left:2px;right:2px;bottom:2px;padding:22px 24px 24px;background:var(--bg);display:grid;gap:6px;min-width:380px;
+  opacity:0;visibility:hidden;transition:opacity .25s,visibility 0s .25s}
+.panel.on .p-body{opacity:1;visibility:visible;transition:opacity .3s .2s,visibility 0s}
+.p-title{font:700 30px/1.05 var(--disp);font-stretch:100%}
+.p-result{font-size:19px;line-height:1.4}
+.p-stack{color:var(--muted);font-size:15px}
+.p-open{margin-top:8px;font-weight:700;color:var(--dot);text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:2px}
+
+/* split sections */
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:56px;max-width:1240px;margin:0 auto;padding:120px 24px}
+.split .stage{min-height:480px;position:sticky;top:15vh;height:70vh}
+.lead{color:var(--muted);margin-top:14px;max-width:44ch}
+.cap{position:absolute;left:0;right:0;bottom:0;text-align:center;font-size:14px;color:var(--muted)}
+
+.tl{list-style:none;margin:36px 0 0;padding:0;display:grid}
+.tl li{display:grid;grid-template-columns:8.5em minmax(0,1fr);gap:20px}
+.tl .yr{color:var(--muted);font-size:15px;padding-top:15px;font-variant-numeric:tabular-nums}
+.tl .ev{border-left:2px solid var(--line);padding:12px 12px 22px 22px;position:relative;cursor:default;border-radius:0 2px 2px 0;transition:background-color .15s}
+.tl .ev::before{content:"";position:absolute;left:-7px;top:21px;width:12px;height:12px;background:var(--dot);transition:background-color .15s}
+.tl .ev:hover,.tl li.on .ev{background:var(--paper)}
+.tl li.on .ev::before{background:var(--hot)}
+.tl .role{font-weight:700}
+.tl .co{color:var(--muted)}
+.tl .imp{margin-top:6px;max-width:52ch}
+.spot{height:0}
+.sub{margin-top:44px;font-size:18px;color:var(--muted);font-weight:600}
+.sub + .tl{margin-top:16px}
+
+/* publications */
+.filters{display:flex;flex-wrap:wrap;gap:6px;margin-top:28px}
+.chip{min-height:44px;padding:0 16px;border:1.5px solid var(--line);background:var(--paper);border-radius:2px;cursor:pointer;transition:background-color .15s,color .15s,border-color .15s}
+.chip:hover{border-color:var(--ink)}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.pubs{list-style:none;margin:24px 0 0;padding:0}
+.pubs li{padding:14px 0 14px 14px;border-top:1.5px solid var(--line);border-left:3px solid transparent;transition:opacity .2s,border-color .15s}
+.pubs li:last-child{border-bottom:1.5px solid var(--line)}
+.pubs li.dim{opacity:.35}
+.pubs li.on{border-left-color:var(--hot)}
+.pubs .pt{font-weight:700;text-decoration:none;line-height:1.35;display:inline}
+.pubs a.pt:hover,.pubs li.on a.pt{color:var(--dot);text-decoration:underline;text-underline-offset:3px}
+.pv{display:block;color:var(--muted);font-size:15px;margin-top:4px}
+.tag{display:inline-block;margin-left:8px;font-size:13px;padding:1px 8px;border:1.5px solid var(--line);border-radius:2px;color:var(--muted);vertical-align:2px}
+.hot{position:fixed;inset:0;pointer-events:none;z-index:2;visibility:hidden}
+.hot.on{visibility:visible}
+.hot a{position:absolute;left:0;top:0;width:var(--s,44px);height:var(--s,44px);border-radius:50%;pointer-events:auto;cursor:pointer;will-change:transform}
+.hot a.off{pointer-events:none}
+.hot a span{position:absolute;top:100%;left:50%;transform:translateX(-50%);font-size:13px;color:var(--muted);white-space:nowrap;transition:opacity .2s}
+.hot a.off span{opacity:.3}
+.tip{position:fixed;left:0;top:0;z-index:3;width:max-content;max-width:min(320px,78vw);background:var(--bg);border:2px solid var(--ink);padding:10px 12px;font-size:14px;line-height:1.45;pointer-events:none;opacity:0;transition:opacity .15s;will-change:transform}
+.tip.on{opacity:1}
+.tip b{display:block;font-size:15px;line-height:1.3;margin-bottom:4px}
+.tip span{display:block;color:var(--muted)}
+.tip em{display:block;font-style:normal;color:var(--dot);margin-top:6px;font-weight:700}
+
+.groups{display:grid;margin-top:36px;border-bottom:1.5px solid var(--line)}
+.groups > div{display:grid;grid-template-columns:9.5em minmax(0,1fr);gap:16px;padding:10px 0 10px 14px;border-top:1.5px solid var(--line)}
+.groups h3{font:400 15px/1.35 var(--text);padding-top:12px;color:var(--muted);transition:color .15s}
+.groups div.on h3{color:var(--ink)}
+.skills{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:0 22px}
+.groups > div{cursor:default;transition:box-shadow .15s}
+.groups > div.on{box-shadow:inset 3px 0 0 var(--hot)}
+.groups > div:focus-visible{outline-offset:-3px}
+.skill{font:700 clamp(20px,1.8vw,24px)/1.1 var(--disp);font-stretch:104%;padding:8px 0;color:var(--ink);transition:color .15s}
+.skill small{font:400 14px/1 var(--text);color:var(--muted);margin-left:6px;vertical-align:2px}
+.groups > div.on .skill{color:var(--dot)}
+.groups .spot{display:none;grid-column:1/-1}
+html[lang=ja] .groups > div{grid-template-columns:9.5em minmax(0,1fr)}
+
+/* hardware, a subsection of work */
+.hw .split{padding-top:104px}
+.subh{font-size:clamp(28px,3.4vw,40px);font-stretch:108%;letter-spacing:-.01em}
+.boards{list-style:none;margin:36px 0 0;padding:0;display:grid;gap:14px}
+.board{border:2px solid var(--line);border-radius:2px;padding:20px 22px 22px;display:grid;gap:8px;cursor:default;transition:border-color .15s}
+.board.on{border-color:var(--dot)}
+.board h3{font-size:clamp(24px,2.6vw,30px);font-stretch:104%}
+.board .parts{color:var(--muted);font-size:15px}
+.board .btn{justify-self:start;margin-top:6px}
+
+.contact h2{font-size:clamp(40px,6.4vw,72px)}
+.mail{display:inline-block;margin-top:28px;font:700 clamp(19px,2.3vw,30px)/1.15 var(--disp);font-stretch:96%;color:var(--dot);text-decoration-thickness:3px;text-underline-offset:6px;overflow-wrap:anywhere}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:28px}
+.btn{display:inline-flex;align-items:center;min-height:48px;padding:0 20px;border:2px solid var(--ink);background:transparent;border-radius:2px;text-decoration:none;cursor:pointer;font-weight:700;transition:background-color .15s,color .15s}
+.btn:hover{background:var(--ink);color:var(--bg)}
+.btn.solid{background:var(--dot);border-color:var(--dot);color:var(--on-dot)}
+.btn.solid:hover{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+footer{position:relative;z-index:1;max-width:1240px;margin:0 auto;padding:24px 24px 48px;color:var(--muted);font-size:14px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+
+/* case study */
+.case{position:fixed;inset:0;z-index:30;display:grid;grid-template-columns:minmax(0,600px) minmax(0,1fr)}
+.case[hidden]{display:none}
+.case-open main,.case-open .nav,.case-open footer,.case-open main *,.case-open .hot,.case-open .tip{visibility:hidden!important}
+.case-col{grid-column:1;grid-row:1;background:var(--bg);overflow-y:auto;padding:56px 40px 80px;overscroll-behavior:contain;box-shadow:2px 0 0 var(--line)}
+.case-stage{grid-column:2;grid-row:1;position:relative;cursor:grab;touch-action:pan-y}
+.case-stage:active{cursor:grabbing}
+.close{position:fixed;top:16px;right:16px;z-index:32;min-height:44px;padding:0 18px;border:2px solid var(--ink);background:var(--bg);border-radius:2px;cursor:pointer;font-weight:700}
+.close:hover{background:var(--ink);color:var(--bg)}
+.case h2{font-size:clamp(38px,4.6vw,52px)}
+.lede{font-size:22px;line-height:1.35;margin-top:14px}
+.sum{color:var(--muted);margin-top:14px}
+.blk{margin-top:52px}
+.blk h3{margin-bottom:10px}
+.hint{color:var(--muted);font-size:15px}
+.rng{display:grid;gap:6px;margin:18px 0 8px;font-size:15px;font-weight:700}
+input[type=range]{width:100%;height:44px;accent-color:var(--dot);cursor:pointer;margin:0}
+.stack{list-style:none;padding:0;margin:0;display:flex;flex-wrap:wrap;gap:6px}
+.stack li{border:1.5px solid var(--line);padding:6px 12px;border-radius:2px;font-size:15px}
+.labels{position:fixed;inset:0;pointer-events:none;z-index:31}
+.lbl{position:absolute;left:0;top:0;white-space:nowrap;font-size:14px;padding:3px 8px 3px 10px;background:var(--bg);border-left:3px solid var(--dot);transition:opacity .2s;will-change:transform}
+
+/* case-study tools */
+.tool{border-top:2px solid var(--ink);padding-top:18px}
+.seg{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
+.seg button,.tog{min-height:44px;padding:0 14px;border:1.5px solid var(--line);background:var(--paper);border-radius:2px;cursor:pointer;transition:background-color .15s,border-color .15s,color .15s}
+.seg button:hover,.tog:hover{border-color:var(--ink)}
+.seg button[aria-pressed=true],.tog[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.seg.steps button{display:inline-flex;gap:8px;align-items:center}
+.seg.steps b{font-variant-numeric:tabular-nums;color:var(--hot)}
+.seg.steps button[aria-pressed=true] b{color:var(--hot)}
+.say{margin-top:12px;min-height:3.2em;font-size:16px}
+.readout{margin-top:14px;font:800 clamp(28px,3.2vw,38px)/1.05 var(--disp);font-stretch:108%;font-variant-numeric:tabular-nums;color:var(--dot)}
+.readout small{display:block;font:400 15px/1.4 var(--text);color:var(--muted);margin-top:6px}
+.knobs{display:grid;gap:4px;margin-top:10px}
+.knobs label{display:grid;grid-template-columns:3em minmax(0,1fr) 5.2em;gap:10px;align-items:center;font-weight:700;font-size:15px}
+.knobs output{text-align:right;font-variant-numeric:tabular-nums;font-weight:400}
+.ends{display:flex;justify-content:space-between;color:var(--muted);font-size:14px;margin-top:-4px}
+.row2{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:14px}
+/* BB84 */
+.qk{overflow-x:auto;margin-top:16px;padding-bottom:4px}
+.qk table{border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:15px}
+.qk th{text-align:left;font-weight:400;color:var(--muted);padding:4px 12px 4px 0;white-space:nowrap;font-size:14px}
+.qk td{width:30px;min-width:30px;height:32px;text-align:center;padding:0;border-left:1.5px solid var(--line)}
+.qk svg{width:18px;height:18px;display:block;margin:auto;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
+.qk td.x{color:var(--line)}
+.qk td.k{background:var(--dot);color:var(--on-dot)}
+.qk td.e{background:var(--hot);color:var(--on-hot)}
+.qk tr.eve td{color:var(--hot)}
+/* waveform */
+.wave{display:block;width:100%;height:110px;margin-top:12px;border-bottom:1.5px solid var(--line)}
+/* signal chain */
+.chain{list-style:none;margin:16px 0 0;padding:0;display:grid;gap:0}
+.chain li{display:grid;grid-template-columns:14px minmax(0,1fr);gap:14px}
+.chain li::before{content:"";width:2px;justify-self:center;background:var(--line)}
+.chain li:first-child::before{margin-top:22px}
+.chain li:last-child::before{height:22px}
+.chain button{position:relative;text-align:left;background:none;border:0;padding:10px 0;min-height:44px;cursor:pointer;display:grid;gap:2px}
+.chain button::before{content:"";position:absolute;left:-22px;top:17px;width:12px;height:12px;background:var(--dot)}
+.chain b{font-weight:700}
+.chain span{color:var(--muted);font-size:15px;display:none}
+.chain button[aria-expanded=true]::before{background:var(--hot)}
+.chain button[aria-expanded=true] span{display:block;color:var(--ink)}
+.chain button:hover b{color:var(--dot)}
+/* dithered prints */
+.prints{display:grid;gap:18px;margin-top:16px}
+.print{margin:0}
+.print button{display:block;width:100%;padding:0;border:0;background:none;cursor:pointer;position:relative;aspect-ratio:var(--ar)}
+.print .ink,.print .hotl{position:absolute;inset:0;-webkit-mask:var(--m) center/100% 100% no-repeat;mask:var(--m) center/100% 100% no-repeat}
+.print .ink{background:var(--dot)}
+.print .hotl{background:var(--hot)}
+.print img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:0;transition:opacity .2s}
+.print button[aria-pressed=true] img{opacity:1}
+.print button[aria-pressed=true] .ink,.print button[aria-pressed=true] .hotl{opacity:0}
+.print figcaption{color:var(--muted);font-size:14px;margin-top:6px}
+
+/* Japanese typesetting */
+html[lang=ja] body{line-height:1.85;letter-spacing:.02em;line-break:strict;word-break:auto-phrase}
+html[lang=ja] h1,html[lang=ja] h2,html[lang=ja] h3{line-height:1.3;letter-spacing:.02em;overflow-wrap:anywhere}
+html[lang=ja] h2{font-size:clamp(28px,4vw,44px)}
+html[lang=ja] .contact h2{font-size:clamp(32px,5vw,56px)}
+html[lang=ja] .case h2{font-size:clamp(30px,3.8vw,44px)}
+html[lang=ja] .pitch{line-height:1.6}
+html[lang=ja] .lede{font-size:20px;line-height:1.6}
+html[lang=ja] .p-v{transform:none;top:22px;bottom:auto;font-size:26px}
+html[lang=ja] .p-title{font-size:26px;line-height:1.3}
+html[lang=ja] .p-result{font-size:17px;line-height:1.6}
+html[lang=ja] .readout{font-size:clamp(24px,2.8vw,32px);line-height:1.3}
+html[lang=ja] .tl li{grid-template-columns:9.5em minmax(0,1fr)}
+html[lang=ja] .nav nav a{font-size:14px}
+
+@media (max-width:860px){
+  .split{grid-template-columns:minmax(0,1fr);padding:96px 20px;gap:24px}
+  .split .stage{position:relative;top:auto;order:-1;height:36svh;min-height:240px}
+  .hero{grid-template-rows:minmax(0,1fr) auto;height:82svh;min-height:480px;padding-bottom:20px}
+  .work{padding-top:96px}
+  .acc{flex-direction:column;height:auto;min-height:0;padding-inline:16px}
+  .panel{flex:none;height:84px}
+  .panel.on{height:min(66svh,560px)}
+  .p-v{writing-mode:horizontal-tb;transform:none;top:26px;bottom:auto;font-size:26px}
+  html[lang=ja] .p-v{writing-mode:horizontal-tb;font-size:22px}
+  .p-body{min-width:0}
+  .tl li,html[lang=ja] .tl li{grid-template-columns:minmax(0,1fr);gap:0}
+  .tl .yr{padding:0 0 0 24px}
+  .groups > div,html[lang=ja] .groups > div{grid-template-columns:minmax(0,1fr);gap:2px}
+  .groups h3{padding-top:0}
+  #skills .stage{display:none}
+  .groups .spot{display:block}
+  .groups > div.on .spot{height:190px}
+  .hw .split{padding-top:72px}
+  .spot{transition:height .35s cubic-bezier(.2,.75,.2,1)}
+  .tl li.on .spot{height:230px}
+  .tl li.on .ev,.tl .ev:hover{background:transparent}
+  .case{grid-template-columns:minmax(0,1fr);grid-template-rows:42svh minmax(0,1fr)}
+  .case-stage{grid-column:1;grid-row:1}
+  .case-col{grid-column:1;grid-row:2;padding:24px 20px 64px;box-shadow:0 -2px 0 var(--line)}
+  .close{top:12px;right:12px}
+  .nav{left:8px;right:8px;justify-content:center}
+  .mark{display:none!important}
+  .nav-r{max-width:100%}
+  .nav nav{overflow-x:auto;scrollbar-width:none;flex-wrap:nowrap}
+  .nav nav::-webkit-scrollbar{display:none}
+  .nav nav a{padding:0 10px;font-size:14px}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{transition:none!important;animation:none!important}
+}
+</style>
+</head>
+<body>
+<canvas id="gl" aria-hidden="true"></canvas>
+
+<header class="nav">
+  <a class="mark" href="#top" data-i18n="mark">Siddhartha</a>
+  <div class="nav-r">
+    <nav data-i18n-aria="navLabel" aria-label="Sections">
+      <a href="#work" data-i18n="navWork">Work</a><a href="#experience" data-i18n="navExp">Experience</a><a href="#research" data-i18n="navPubs">Research</a><a href="#skills" data-i18n="navSkills">Skills</a><a href="#contact" data-i18n="navContact">Contact</a>
+    </nav>
+    <button class="lang" id="lang" type="button" data-i18n-aria="langLabel" data-i18n-title="langLabel" aria-label="Switch to Japanese (日本語)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.5 3.9 5.5 3.9 9s-1.3 6.5-3.9 9c-2.6-2.5-3.9-5.5-3.9-9S9.4 5.5 12 3z"/></svg>
+    </button>
+  </div>
+</header>
+
+<main>
+  <section id="top" class="hero" data-scene="name" data-i18n-aria="heroLabel" aria-label="Introduction">
+    <h1 class="sr" data-i18n="fullName">Siddhartha Mahesha Pundit</h1>
+    <div class="stage" aria-hidden="true"></div>
+    <canvas class="mine" id="mine" aria-hidden="true"></canvas>
+    <p class="fallback-name" aria-hidden="true" data-i18n="heroName">Siddhartha</p>
+    <div class="hero-copy">
+      <p class="pitch" data-i18n="pitch">A new future beyond every challenge</p>
+      <p class="meta" data-i18n="role">Engineer at Komatsu, Japan</p>
+    </div>
+  </section>
+
+  <section id="work" class="work" data-scene="work" aria-labelledby="work-h">
+    <div class="wrap work-head">
+      <h2 id="work-h" data-i18n="workTitle">Things I've built</h2>
+      <p data-i18n="workLead">Hover or tap a panel to see the shape of the project. Open it for the full story.</p>
+    </div>
+    <div class="acc" id="acc"></div>
+    <div id="hardware" class="hw" data-scene="hw" data-nav="work" role="region" aria-labelledby="hw-h">
+    <div class="split">
+      <div>
+        <h3 class="subh" id="hw-h" data-i18n="hwTitle">Hardware</h3>
+        <p class="lead" data-i18n="hwLead">Two boards I designed, from schematic to PCB. Hover, focus or tap one and the particles trace its copper.</p>
+        <ul class="boards" id="boards"></ul>
+      </div>
+      <div class="stage" aria-hidden="true"><p class="cap" id="hw-cap"></p></div>
+    </div>
+    </div>
+  </section>
+
+
+  <section id="experience" data-scene="exp" aria-labelledby="exp-h">
+    <div class="split">
+      <div>
+        <h2 id="exp-h" data-i18n="expTitle">Where I've worked</h2>
+        <p class="lead" data-i18n="expLead">Hover, focus or tap a role and the particles take the shape of that work.</p>
+        <ol class="tl" id="tl"></ol>
+        <h3 class="sub" data-i18n="eduTitle">Education</h3>
+        <ol class="tl" id="edu"></ol>
+      </div>
+      <div class="stage" aria-hidden="true"><p class="cap" id="exp-cap"></p></div>
+    </div>
+  </section>
+
+  <section id="research" data-scene="stars" aria-labelledby="pub-h">
+    <div class="split">
+      <div>
+        <h2 id="pub-h" data-i18n="pubTitle">Research</h2>
+        <p class="lead" data-i18n="pubLead">Each star is a paper. Lines join papers on related topics. Hover or tap a star, or a title below, to read it.</p>
+        <div class="filters" id="filters" role="group" data-i18n-aria="filterLabel" aria-label="Filter by topic"></div>
+        <ol class="pubs" id="pubs"></ol>
+      </div>
+      <div class="stage" aria-hidden="true"></div>
+    </div>
+  </section>
+
+  <section id="skills" data-scene="lattice" aria-labelledby="sk-h">
+    <div class="split">
+      <div>
+        <h2 id="sk-h" data-i18n="skillsTitle">What I work with</h2>
+        <p class="lead" data-i18n="skillsLead">Point at a group, focus it or tap it, and the particles draw it.</p>
+        <div class="groups" id="groups"></div>
+      </div>
+      <div class="stage" aria-hidden="true"><p class="cap" id="sk-cap"></p></div>
+    </div>
+  </section>
+
+  <section id="contact" class="contact" data-scene="sphere" aria-labelledby="ct-h">
+    <div class="split">
+      <div>
+        <h2 id="ct-h" data-i18n="contactTitle">Say hello</h2>
+        <p class="lead" data-i18n="contactLead">Open to interesting problems in autonomy, AI and robotics. Email is the fastest way to reach me.</p>
+        <a class="mail" id="mail" href="mailto:"></a>
+        <div class="row">
+          <button class="btn solid" id="copy" type="button" data-i18n="copyEmail">Copy email</button>
+          <a class="btn" id="gh" href="#">GitHub</a>
+          <a class="btn" id="li" href="#">LinkedIn</a>
+        </div>
+      </div>
+      <div class="stage" aria-hidden="true"></div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <span data-i18n="foot1">Siddhartha, 2026</span>
+</footer>
+
+<div class="hot" id="hot" aria-hidden="true"></div>
+<div class="tip" id="tip" aria-hidden="true"></div>
+
+<div class="case" id="case" role="dialog" aria-modal="true" aria-labelledby="case-title" hidden>
+  <div class="case-stage" id="case-stage" aria-hidden="true"></div>
+  <div class="case-col" id="case-col"></div>
+</div>
+<div class="labels" id="labels" aria-hidden="true"></div>
+
+<!-- ============================================================
+     DATA. Language-neutral facts: ids, shapes, links, dates, publications.
+     Words people read live in STRINGS below.
+     Project shapes: fingerprint, network, bars, terrain
+     Experience shapes: truck, drone, dna, chip, neural
+     ============================================================ -->
+<script>
+window.SITE = {
+  name: "Siddhartha",
+  links: {
+    email: "pundit.siddhartha@gmail.com",
+    github: "https://github.com/SiddharthaStoic",
+    linkedin: "https://www.linkedin.com/in/siddharthapundit"
+  },
+  /* Each case study has its own centrepiece. stage: the particle scene behind it.
+     tools inside the text are set per project in STRINGS (blocks). */
+  projects: [
+    { id: "blood",    shape: "fingerprint", stage: "c-fp" },
+    { id: "qkd",      shape: "network",     stage: "c-bb84" },
+    { id: "greenfin", shape: "bars",        stage: "c-fc" },
+    { id: "atlas",    shape: "terrain",     stage: "c-sv" }
+  ],
+  /* Hardware: copper traced from the PCB layouts (BOARD_POINTS below).
+     prints: images in img/, shown as two-ink dithers; ar = width / height. */
+  hardware: [
+    { id: "h555", shape: "pcb555", stage: "c-stack",
+      prints: [{ src: "img/h555-render", ar: 1, hot: true }, { src: "img/h555-case", ar: 2.43, hot: false }] },
+    { id: "stm",  shape: "pcbstm", stage: "c-stack",
+      prints: [{ src: "img/stm-render", ar: 1.53, hot: true }, { src: "img/stm-schematic", ar: 1.606, hot: true }] }
+  ],
+  experience: [
+    { id: "komatsu",  shape: "truck" },
+    { id: "dese",     shape: "drone" },
+    { id: "cds",      shape: "dna" },
+    { id: "newspace", shape: "drone" }
+  ],
+  education: [
+    { id: "iit", shape: "neural" },
+    { id: "vtu", shape: "chip" }
+  ],
+  /* Titles and venues stay in their original language.
+     citations: set a number to size the star; null = not counted yet. */
+  publications: [
+    { id: "cislunar-orbits", title: "Characterization of Orbits in Cislunar Space for Space Traffic Management",
+      venue: "75th International Astronautical Congress", place: "Milan, Italy", year: 2024, month: 10,
+      url: "https://doi.org/10.52202/078368-0113", topics: ["space"], citations: null },
+    { id: "warehouse-drones", title: "Efficient Warehouse Management with Autonomous Drones",
+      venue: "IndustryAI: An International Research Conference on Smart Manufacturing", place: "IIT Madras, India", year: 2025, month: 1,
+      url: "https://doi.org/10.21467/proceedings.7.4.8", topics: ["drones", "ml"], citations: null },
+    { id: "blood-group", title: "Ensemble Learning Framework for Blood Group Prediction Using Fingerprint Patterns",
+      venue: "International Conference on Computing Technologies", place: "Bengaluru, India", year: 2025, month: 6,
+      url: "https://doi.org/10.1109/ICOCT64433.2025.11118769", topics: ["ml"], citations: null },
+    { id: "cislunar-zones", title: "Cislunar Space Traffic Management System based on Operational Zones",
+      venue: "35th International Symposium on Space Technology and Science", place: "Tokushima, Japan", year: 2025, month: 7,
+      url: null, topics: ["space"], citations: null, presented: true }
+  ],
+  topics: ["space", "drones", "ml"],
+  skills: [
+    { id: "lang",   items: ["Python", "C", "C++", "Java", "C#", ".NET"] },
+    { id: "web",    items: ["Flask", "Django", "React"] },
+    { id: "ai",     items: ["PyTorch", "TensorFlow", "Ensemble Learning", "Fine-tuning", "RAG"] },
+    { id: "cloud",  items: ["Google Cloud", "AWS", "Git", "Docker", "Podman", "Make"] },
+    { id: "data",   items: ["SQL", "PostgreSQL"] },
+    { id: "spoken", items: ["Japanese"] }
+  ]
+};
+</script>
+
+<!-- Copper and pads sampled from the KiCad layouts: x,y byte pairs, base64. w,h = board aspect. -->
+<script>
+window.BOARD_POINTS = {"h555-copper": {"w": 1.0, "h": 0.895, "p": "VgdZB1sHXgdgB2MHZQdoB2oHbQdvB3IHdAd3B3oHfweBB4QHhgeJB4sHjgeQB5MHlQeYB5oHnQefB6IHpAenB6kHrAeuB7EHswe2B7gHuwe9B8AHwgdRCVQJVglZCVsJXglgCWMJZQloCWoJbQlvCXIJdAl3CXoJfwmBCYYJiQmLCY4JkAmTCZUJmgmdCZ8JogmkCacJqQmsCa4JsQmzCbYJuAm7Cb0JwAnCCcUJUQxUDFYMWQxbDF4MYAxjDGUMaAxqDG0MbwxyDHQMdwx6DHwMfwyBDIQMhgyJDIsMjgyQDJMMlQyYDJoMnQyfDKIMpAynDKkMrAyuDLEMswy2DLgMuwy9DMAMwgzFDMgMTA9PD1EPVA9WD8IPxQ/ID8oPTBJPElESVBJ8En8SgRKEEoYSiRKLEo4SkBKTEpUSmBKaEp0SxRLIEsoSzRJHFUoVTBVPFVEVehV8FX8VgRWEFYYViRWLFY4VkBWTFZUVmBWaFZ0VnxXIFcoVzRXPFUcXShdMF08Xdxd6F3wXfxeBF4QXhheJF4sXjheQF5MXlReYF5oXnRefF6IXyhfNF88X0hdCGkUaRxpKGkwadBp3GnoafBqdGp8aohqkGs0azxrSGtQaQh1FHUcdSh1yHXQddx16HZ8doh2kHacdzx3SHdQd1x09IEAgQiBFIEcgXiBgIGMgZSBoIGogbyByIHQgdyCGIIkgiyCOIJAgkyCVIKIgpCCnIKkgzyDSINQg1yDZINwg3iDhIOMg5iDoIOsg7SA9I0AjQiNFI14jYCNjI2UjaCNqI20jbyNyI3QjhiOJI4sjjiOQI5MjlSOkI6cjqSOsI88j0iPUI9cj2SPcI94j4SPjI+Yj6CPrI+0jOCU7JT0lQCVCJV4lYCVjJWUlaiVtJW8lciWGJYkliyWOJZAlkyWVJaclqSWsJc8l0iXUJdcl2SXcJd4l4SXjJeYl6CXrJe0lNig4KDsoPShAKF4oYChjKGUoaChqKG0obyiGKIkoiyiOKJAokyiVKKcoqSisKM8o0ijUKNco2SjcKN4o4SjjKOYo6CjrKO0oMys2KzgrOys9K14rYCtjK2UrbSuGK4kriyuOK5ArkyuVK6crqSusK9Ir1CvXK9kr3CveK+Er4yvmK+gr6yvtKzEuMy42LjguOy5eLmAuYy5lLmguai6GLokuiy6OLpAuky6VLqcuqS6sLtQu1y7eLuEu4y7rLu0uLjExMTMxNjE4MWMxZTFqMYYxiTGLMY4xkDGVMacxqTGsMc8x0jHUMdcx2THcMd4x4THjMeYx6DHrMe0xLjQxNDM0NjReNGA0YzRlNIY0iTSLNI40kDSVNKc0qTSsNC42MTYzNl42YDZjNmU2aDZqNoY2iTaLNo42kDaTNpU2pzapNqw2wDbCNsU2yDbKNs02zzbSNtQ21zbZNtw23jbhNuM25jboNi45MTkzOV45YDljOWU5hjmJOYs5jjmQOZM5lTmnOak5rDm9OcA5wjnFOcg5yjnNOc850jnUOdc52TncOd454TnjOeY56DnrOS48MTwzPF48YDxjPGU8aDxqPIY8iTyLPI48kDyTPJU8pzypPKw8uzy9PMA8wjzFPMg8yjzNPM880jzUPNc82TzcPN484TzjPOY86DzrPO088DwuPzE/Mz9eP2A/Yz9lP2g/aj+GP4k/iz+OP5A/lT+nP6k/rD+4P7s/vT/AP+g/6z/tP/A/LkIxQjNCXkJgQmNCZUJqQoZCiUKLQo5CkEKTQpVCpEKnQqlCrEK2QrhCu0K9QsBC60LtQvBC8kIuRDFEM0ReRGBEY0SLRI5EkESiRKREp0SpRLNEtkS4RLtE7UTwRPJE9UQuRzFHM0deR2BHY0eLR45HkEefR6JHpEenR7FHs0e2R7hHu0fwR/JH9Uf3Ry5KMUozSl5KYEpjSotKjkqQSp1Kn0qiSqRKrkqxSrNKtkrySvVK90r6Si5NMU0zTV5NYE1jTX9Ni02OTZBNnU2fTaJNrk2xTbNNtk31TfdN+k0pUCxQLlAxUDNQNlBeUGBQY1B/UItQjlCQUJ1Qn1CiUK5QsVCzUM9Q0lDUUNdQ2VDcUOFQ41DmUOhQ61DtUPVQ91D6UClSLFIuUjNSNlJeUmBSY1J8Un9SgVKLUo5SkFKdUp9SolKuUrFSs1LPUtJS1FLXUtlS3FLhUuNS5lLoUutS7VL1UvdS+lIpVSxVLlUzVTZVOFVeVWBVY1V8VX9VgVWLVY5VkFWdVZ9VolWuVbFVz1XSVdRV11XZVdxV3lXhVeNV5lXoVetV7VX1VfdV+lUpWCxYLlgxWDNYNlg4WF5YYFhjWHxYf1iBWItYjliQWJNYn1iuWLFYz1jSWNRY11jZWNxY3ljhWONY5ljoWOtY7Vj1WPdY+lgpWyxbLlsxWzNbXltgW2NbfFt/W4FbhFuOW5Bbk1uVW59bsVvUW9lb3lvhW+Nb5lvrW+1b9Vv3W/pbKV4sXi5eMV4zXjZeXl5gXmNef16BXoRehl6QXpNelV6YXs9e0l7UXtle3l7hXuZe6F7rXu1e9V73XvpeLmAxYDNgXmBgYGNggWCEYIZgiWCTYJVgmGCaYNxg3mDhYPVg92D6YC5jMWMzY15jYGNjY4RjhmOJY4tjlWOYY5pjnWPcY95j4WP1Y/dj+mMuZjFmM2ZeZmBmY2aGZolmi2aOZphmmmadZp9m3GbeZuFm9Wb3ZvpmLmkxaTNpXmlgaWNpZWmJaYtpjmmQaZppnWmfaaJp3GneaeFp9Wn3afppLmwxbDNsXmxgbGNsZWxobItsjmyQbJNsnWyfbKJspGzcbN5s4Wz1bPds+mwubzFvM29eb2BvY29lb2hvam+Ob5Bvk2+Vb59vom+kb6dv3G/eb+Fv9W/3b/pvLnExcTNxXnFgcWNxZXFocWpxbXGQcZNxlXGYcaJxpHGncalx3HHeceFx9XH3cfpxLnQxdDN0XnRgdGN0aHRqdG10b3STdJV0mHSadKR0p3SpdKx00nTUdNd02XTcdN504XTjdOZ06HT1dPd0+nQudzF3M3ded2B3Y3dqd213b3dyd5V3mHead513p3epd6x3rnfPd9J31HfXd9l33Hfhd+N35nfod+t39Xf3d/p3LnoxejN6XnpgemN6bXpvenJ6dHp3enp6fHp/eoF6hHqYepp6nXqfeql6rHquerF6zXrPetJ61HrXetl63HreeuF643rmeuh663r1evd6+noufTF9M31efWB9Y31vfXJ9dH13fXp9fH1/fYF9hH2GfZp9nX2ffaJ9rH2ufbF9s322fbh9u329fcB9wn3Ffch9yn3Nfc990n3Ufdd92X3hfeN95n3ofet99X33ffp9Ln8xfzN/Xn9gf2N/cn90f3d/en98f39/gX+Ef4Z/iX+df59/on+kf65/sX+zf7Z/uH+7f71/wH/Cf8V/yH/Kf81/z3/Sf9R/13/Zf9x/3n/hf+N/5n/of+t/9X/3f/p/LoIxgjOCXoJggmOChIKGgomCi4KfgqKCpIKngrGCs4K2griCu4K9gsCCwoLFgsiCyoLNgs+C1ILXgtmC3ILjguiC64L1gveC+oIuhTGFM4VehWCFY4WGhYmFi4WOhaKFpIWnhamFz4XUhdeF2YXchd6F44XoheuF9YX3hfqFLogxiDOIXohgiGOIiYiLiI6IkIikiKeIqYisiM+I0ojUiNeI2YjciN6I4YjjiOaI6IjriPWI94j6iC6LMYszizaLXotgi2OLi4uOi5CLp4upi6yLrov1i/eL+osxjTONNo04jV6NYI1jjX+Ni42OjZCNn42pjayNro2xjfWN9436jTOQNpA4kDuQXpBgkGOQf5CLkI6QkJCfkKyQrpCxkLOQ9ZD3kPqQGpMckyGTJJMmkzaTOJM7kz2TQJNCk0WTR5Nek2CTY5N3k3qTfJN/k4GTi5OOk5CTnZOfk6KTrpOxk7OT9ZP3k/qTGpYcliGWJJYmljiWO5Y9lkCWQpZFlkeWXpZglmOWdJZ3lnqWfJZ/loGWi5aOlpCWnZaflqKWrpaxlrOWtpb1lveW+pYamRyZIZkkmSaZO5k9mUKZRZlHmVuZXplgmWOZcpl0mXeZepl8mX+ZjpmQmZ2Zn5mima6ZsZmzmbaZz5nSmdSZ15nZmdyZ3pnhmeOZ5pnomeuZ9Zn3mfqZGpwcnB+cIZwknCacO5w9nECcQpxFnEecW5xenGCcY5xvnHKcdJx3nH+cjpyQnJ2cn5yinK6csZyznLacuJzPnNKc1JzXnNmc3pzhnOOc5pzonOuc9Zz3nPqcHJ4knj2eRZ5ZnlueXp5gnm2eb55ynnSenZ6fnqKes562nriez57SntSe157Zntye3p7hnuOe5p7onuue9Z73nvqeGqEcoR+hIaEkoSahO6E9oUChQqFFoUehVqFZoVuhXqFqoW2hb6FyoZ2hn6GiobOhtqG4obuhvaHAocKhxaHIocqhzaHPodKh1KHXodmh4aHjoeah6KHrofWh96H6oRykH6QhpFGkVKRWpFmkW6RopGqkbaRvpJ2kn6SipLGks6S2pLiku6S9pMCkwqTFpMikyqTNpM+k0qTUpNek2aTcpN6k4aTjpOak6KTrpPWk96T6pBynH6chp1GnVKdWp1mnZadop2qnbaeap52nn6eip66nsaezp7anuKe7p72nwKfCp8WnyKfKp82nz6fUp9en2afep+Gn5qfop+un9af3p/qnHKofqiGqTKpPqlGqVKpWqmOqZapoqmqqfKp/qoGqhKqGqomqi6qOqpCqk6qVqpiqmqqdqp+qrKquqrGqs6rPqtKq1KrXqtmq3KrequGq46rmquiq66ryqvWq96r6qhysH6whrCSsTKxPrFGsVKxgrGWsaKx6rHysf6yBrISshqyJrIusjqyQrJOslayYrJqsnayprKysrqyxrM+s0qzUrNes2azcrN6s4azjrOas6KzrrPCs8qz1rPesH68hrySvJq9Hr0qvTK9Pr1GvXq9gr2OvZa93r3qvfK9/r4GvhK+Gr4mvi6+Or5Cvk6+Vr5ivmq+nr6mvrK+ur+2v8K/yr/WvIbIksiayKbJHskqyTLJPsluyXrJgsmOydLJ3snqyfLKksqeyqbKssuuy7bLwsvKyJLUmtSm1LLVCtUW1R7VKtUy1WbVbtV61YLVytXS1d7V6taK1pLWntam16LXrte218LUmuCm4LLguuEK4RbhHuEq4VrhZuFu4XrhvuHK4dLh3uJ+4orikuKe45rjouOu47bgpuiy6LroxukC6QrpFuke6VrpZulu6bbpvunK6dLqdup+6orqkuuO65rrouuu6LL0uvTG9M709vUC9Qr1FvVa9Wb1bvWq9bb1vvXK9mr2dvZ+9or3hveO95r3ovS7AMcAzwDbAO8A9wEDAQsBWwFnAW8BowGrAbcBvwJjAmsCdwJ/A3sDhwOPA5sAkwybDKcMswy7DMcMzwzbDOMM7wz3DQMNCw0XDR8NKw0zDVsNZw1vDY8Nlw2jDasNtw5DDk8OVw5jDmsOdw8jDysPNw8/D0sPUw9fD2cPcw97D4cPjw+bD6MPrw+3DJMYmxinGLMYuxjHGM8Y2xjvGPcZAxkLGRcZHxkrGTMZWxlnGW8ZjxmXGaMZqxm3GkMaTxpXGmMaaxsXGyMbKxs3Gz8bSxtTG18bZxtzG3sbhxuPG5sboxuvG7cYkyCbIKcguyDHIM8g7yD3IQMhHyErITMhWyFnIW8hjyGXIaMhqyG3IkMiTyJXImMiayMXIyMjKyM3Iz8jSyNTI18jZyNzI3sjhyOPI5sjoyOvI7cgkyybLKcsuyzHLM8s7yz3LQMtFy0fLSstMy1bLWctby8XLyMvKy9TL3Mvey+HL48vmy+jL68vty1bOWc5bzsjOys7Nzs/O0s7UztfO2c7czt7O4c7jzubO687tzlbRWdFb0VTUVtRZ1FvUfNRR11TXVtdZ13fXetd/14HXp9ep167XsddP2VHZVNlW2XfZetl82YHZp9mp2azZrtmx2UzcT9xR3FTcdNx33HrcfNx/3IHchNyk3Kfcqdys3K7csdyz3LbcuNy73L3cwNzC3MXcyNzK3M3cz9xK30zfT99R33LfdN9333rff9+B34Tfht+i36Tfp9+p367fsd+z37bfuN+7373fwN/C38XfyN/K383fz9/S30fiSuJM4k/ib+Jy4nTid+KB4oTihuKJ4p/iouKk4qfiruKx4rPituK44rviveLA4sLixeLI4srizeLP4tLi1OJF5UflSuVM5W3lb+Vy5XTlhOWG5Ynli+WO5ZDlk+WV5ZjlmuWd5Z/louWk5c/l0uXU5dflJOcm5ynnLOcu5zHnM+c25zvnPedA50LnRedH50rnTOdP51HnVOdW51nnW+de52DnY+dl52jnaudt52/ncueG54nni+eO55Dnk+eV55jnmued55/noufS59Tn1+fZ5yTqJuop6izqLuox6jPqNuo76j3qQOpC6kXqR+pK6kzqT+pR6lTqVupZ6lvqXupg6mPqZepo6mrqbepv6onqi+qO6pDqk+qV6pjqmuqd6p/qxerI6srqzerP6tLq1OrX6tnq3Ore6uHq4+rm6ujq6+rt6iTtJu0p7SztLu0x7TPtNu047TvtPe1A7ULtRe1H7UrtTO1P7VHtVO1W7VntW+1e7WDtY+1l7Wjtau1t7cXtyO3K7c3tz+3S7dTt1+3Z7dzt3u3h7ePt5u3o7evt7e0k8CbwKfAs8C7wM/A28DjwPfBA8ELwRfBH8ErwTPDF8MjwyvDN8M/w0vDZ8Nzw4/Dm8Ojw6/Dt8MjzyvPN88/z0vPZ89zz3vPj8+bz6PPr8+3z"}, "stm-front": {"w": 1.0, "h": 0.9452, "p": "CzIMMg0zgjODMw40gjSDNA82gDaBNoI2gzYQN383gDeCN4M3ETh+OII4gzgSOX05fjmBOYI5BToTOnw6fToEOxQ7ezt8O347fzuFO4Y7BDwVPHo8fjx/PIU8hjyHPAQ9Fj15PX49fz2FPYY9BD4XPng+fT5+Pn8+hT6GPgQ/GD93P3w/fT9+P38/hT+GPwRAGUB3QHxAfUAEQRpBdUF2QXtBBEIbQnRCBEMcQ3NDBEQdRHJEBEUeRXFFBEYfRnBGcUYERyBHb0cESARJCkkLSW9J90kESwxLb0sETA1Mb0x6TARNDk1vTXpNe00ETm9Oek58Tn5OgE6BToJOg06EToVOhk6HTohOiU6LTo1OBE8QT29PeU96T3xPfk+AT4FPgk+DT4RPhU+GT4dPiE+JT4tPjU8EUBFQb1B5UHpQfFB+UIBQgVCCUINQhFCFUIZQh1CIUIlQi1CNUARRElFvUXlRelF8UX5RgFGBUYJRg1GEUYVRhlGHUYhRiVGLUY1RBFITUm9SeVJ6UntSfFJ9Un5Sf1KAUoFSglKDUoRShVKGUodSiFKJUopSi1KMUo1SBFMUU29TeVN6U3tTfFN9U35Tf1OAU4FTg1OFU4dTiVOKU4xTBFQVVG9UgVSRVJJUk1SUVJVU8VQEVRZVb1VxVXJVc1V0VXVVkFWRVZJVk1WUVZVV8FUEVhdWb1bvVgRXGFdvV3FXcldzV3RXdVePV5BXkVeSV5NXlFeVV+5XBFgZWG9YhViOWO1YBFkaWW9ZcVlyWXNZdFl1WY1ZkFmRWZJZk1mUWZVZ7FntWQRaG1pvWoxakFqVWutaBFsFWxxbb1txW3Jbc1t0W3Vbi1uQW5FbkluTW5RblVsEXApcHVxvXHFcclxzXHRcdVyQXJFcklyTXJRclVzpXPJcBV0LXR5db11xXXJdc110XXVde12JXZBdkV2SXZNdlF2VXehd8l0GXgxeH15vXnFecl5zXnRedV57XpBekV6SXpNelF6VXuhe8V4HYAhgCWAKYCBgb2BxYHJgc2B0YHVge2CDYIRgh2CQYJFgkmCTYJRglWDwYAthIWFvYXFhcmFzYXRhdWF2YXdhe2GIYZBhkWGSYZNhlGGVYeVh5mHvYQxiD2IiYm9icWJzYnRidWJ2YnhieWJ6YolikGKRYpJik2KUYpVi7mINYxBjI2NvY3FjcmNzY3RjdWN2Y3djimOQY5FjkmOTY5RjlWPjY+1jDmQPZBFkJGRvZItk4mTsZA9lEmVvZXFlcmVzZXRldWWLZZBlkWWSZZNllGWVZZZll2WYZZllmmWbZZxlnWWeZZ9loGWhZaJlo2WkZaVlpmWnZahlqWWqZatlrGWtZa5lr2WwZbFlsmWzZbRltGW1ZbZlt2W4ZbllumW7ZbxlvWW+Zb9lwGXBZcJlw2XEZcVlxmXHZchlyWXKZctlzGXNZc5lz2XQZdFl0mXTZdRl1WXWZddl2GXZZdpl22XcZd1l3mXfZeBl4WXiZetlEGYTZm9mcWZyZnNmdGZ1ZnZmemZ7ZnxmfWZ+Zn9mgGaLZpVmlmbqZvFmEWcUZydncGdxZ3Jnc2d0Z3VngmeLZ5BnkWeSZ5NnlGeVZ5Znl2eYZ5lnmmebZ5xnnWeeZ59noGehZ6Jno2ekZ6VnpmenZ6hnqWeqZ6tnrGetZ65nr2ewZ7FnsmezZ7RntGe1Z7Znt2e4Z7lnume7Z7xnvWe+Z79nwGfBZ8Jnw2fEZ8VnxmfHZ8hnyWfKZ8tnzGfNZ85nz2fQZ9Fn0mfTZ9Rn1WfWZ9dn2GfZZ9pn22fcZ91n3mffZ+Bn4WfiZ+Nn5GflZ+Zn52foZ/Bn+GcSaBVoKGhzaINoi2iPaO9o9mj3aBNpFGkWaSlpcWlyaXNpdGl1aYtpkGmRaZJpk2mUaZVplmmXaZhpmWmaaZtpnGmdaZ5pn2mgaaFpommjaaVppmmnaahpqWmqaatprGmtaa5pr2mwabFpsmmzabRptGm1abZpt2m4ablpumm7abxpvWm+ab9pwGnBacJpw2nEacVpxmnHachpyWnKactpzGnNac5pz2nQadFp0mnTadRp1WnWaddp2GnZadpp22ncad1p3mnfaeBp4WniaeNp5GnlaeZp52noaelp6mnraexp7Wn2aRVqF2oqanZqi2qPapZq8WrzavVqFWsYaytrcWtya3NrdGt1a4trkGuRa5Jrk2uUa5VrlmuXa5hrmWuaa5trnGuda55rn2uga6Fromuja6RrpWuma6drqGupa6prq2usa61rrmuva7BrsWuya7NrtGu0a7Vrtmu3a7hruWu6a7trvGu9a75rv2vAa8FrwmvDa8RrxWvGa8dryGvJa8pry2vMa81rzmvPa9Br0WvSa9Nr1GvVa9Zr12vYa9lr2mvba9xr3Wvea99r4Gvha+Jr42vka+Vr5mvna+hr6Wvqa+tr7Gvta+5r72vwaxZsLGx2bHdseGx5bHpse2x8bH1sfmx/bIBsgWyLbBdtGm10bXVtdm2BbYJtg22HbYhti22MbRhuG255bnpufG5+boBugW6CboNuhG6FboZuh26Ibolui26NbhlvHG95b3pvfG9+b4BvgW+Cb4NvhG+Fb4Zvh2+Ib4lvi2+NbxtwHXB4cHlwenB8cH5wgHCBcIJwg3CEcIVwhnCHcIhwiXCLcI1wG3EecXhxeXF6cXxxfnGAcYFxgnGDcYRxhXGGcYdxiHGJcYtxjXEcch9yenJ8cn5ygHKBcoJyg3KEcoVyhnKHcohyiXKLco1yHXMgc3lzgXODc4RzhXOGc4hzinOLc4xzjXMedCF0InQjdCR0JXQmdCd0KHQpdCp0K3QsdC10LnQvdDB0MXQydDN0NHQ1dDZ0N3Q4dDl0OnQ7dDx0PHQ9dD50P3RAdEF0QnRDdER0RXRGdEd0SHRJdEp0S3RMdE10TnRPdFB0UXRSdFN0VHRVdFZ0V3RYdFl0WnRbdFx0XXRedF90YHRhdGJ0Y3RkdGV0ZnRndGh0aXRqdGt0bHRtdG50b3RwdHF0cnRzdHR0dXR2dHd0eHR5dHp0e3R8dH10fnR/dIB0gXSCdIN0hnSLdI10H3YgdoZ2i3aNdiF3hneLd413IXiGeIt4jXgieYZ5i3mNeSN6hnqLeo16Cnske4Z7i3uNewt8JXwmfIZ8i3yNfAx9Jn2GfYt9jX0Nfid+hn6Lfo1+KH+Gf4t/jX8pgIuAjYAqgYqBjYErgiyChoKJgo2CLIOFg4aDiIOJg42DLYSFhIeEiISNhC6Fd4V4hXmFeoV7hXyFhYWHhYmFioWLhYyFjYWOhS+GdoZ3hniGeYZ6hnuGfIaFhomGioaLhoyGjYaOho+GkIYwhzGHeYeFh4eHj4eQhzKIeYiFiIiIkIgyiXmJhYmIiYmJkYkzi3aLd4t4i3mLeot7i3yLhYuJi4qLi4uMi42LjouPi5KLNIx2jHeMeIx5jHqMe4x8jIWMiIyJjIqMi4yMjI2MjoyPjA6NNY2FjYiNiY0PjjaON46FjoeOiI4QjziPeo97j4WPh4+Ij4qPEZA4kHaQd5B4kHmQepB7kHyQhZCHkIiQiZCKkIuQjJCNkI6Qj5CXkBKROZF2kXeReJF5kXqRe5F8kYWRh5GIkYmRipGLkYyRjZGOkY+RmJETkjqSeZKFkoeSFJM7k3mThZOIkxWUPJQ8lHmUhZSJlIuUFpU9lXaVd5V4lXmVepV7lXyVhpWIlYmVipWLlYyVjZWOlY+VF5Y9lnaWd5Z4lnmWepZ7lnyWhpaHlomWipaLloyWjZaOlp2WGJc+l4eXiJeMlxmYP5iJmBqZQJmKmYuZjJkbmkGaQpqLmoyajZqOmkKbi5uMm46boptDnI2cj5yjnESdjp2QnUWej54goEagkKCToCGhR6FIoZGhp6FIopKiqKJJo5OjqaNKpJSkqqRLpZWlJqZMppammaYnp02nTqeXp5qnTqiYqK6oT6mZqa+pKapQqpmqmqqcqrCqK6tRq5urnauyqyysUqxTrImsiqyLrIysjayOrI+skKyRrJKsk6yUrJWslqyXrJismayarJysn6yzrC2tVK2draCttK0urlSuh66Mro2ujq6PrpCum66crp6un66grqGutK60ri2vL69Vr1avhq+Hr4ivia+Kr4uvkK+Rr5yvnq+fr6GvtK+1ry+wVrCGsIiwibCKsI2wjrCPsJGwkrCdsJ6woLChsLWwMbFXsYaxh7GIsYmxirGNsY6xj7GTsZ+xobEysliyWbKGsoeyiLKJsoqyi7KNso6yj7KUspWyn7KlsjOzWrOMs5CzkbOVs5+zWrSFtIe0ibSNtI60kLSRtJW0n7S5tFu2hbaStpW2n7a6tly3kreTt5W3n7e8tze4Xbh+uH+4gLiBuIK4g7iEuIW4hriHuIi4ibiKuIu4k7iVuJ+4vLi9uDi5XrlfuYq5jLmNuY+5k7mVuZ+5q7m9ueK5Obpguoa6h7qIuom6irqMuo26jrqPupO6lbqfuqK6rLriumC7hruHu4i7ibuKu4u7jbuOu4+7k7uVu6C7o7thvIa8h7yIvIm8iryNvI68j7yTvJW8obykvGK9ib2KvY69k72VvaK9pb24vTy+Y75kvne+eL55voK+hL6Gvoe+iL6Jvo6+j76TvpW+o76mvri+3b7evt++Pb+Jv5O/lb+nv7G/3L+JwJPAlcClwKjAssC1wNzAicGTwZbBl8GmwanBs8HbwYnCk8KXwqfCqsK0wtrCicOPw5PDmMOZw5rDm8Oow6rDq8O0w77D2cPiw0LEhsSHxIjEicSKxIvEjcSOxI/Ek8ScxKnErMS1xL3E2MTixEPFhsWHxYjFicWKxYvFjcWOxY/Fk8WdxarFrcW8xdbFhsaHxojGicaNxo7Gj8aTxp7Gq8auxrvG1saJx5PHn8esx6/HusfVx4nIj8iTyKDIrciwyLnI1MjdyJPJnMmhya7Jscm4ydPJ3MlIy4nLk8uiy6/Lssuzy9HL0svby0nMicyTzKPMsMyzzNDM2syJzY3Nj82TzaTNsc20zbXN0M3izYjOic6Ozo/Ok86lzrLOuc7PzobPh8+Iz4nPis+Lz43Pjs+Pz5PPps+zz7rPzs+G0IfQiNCJ0IrQi9CN0I7Qj9CT0KfQs9C70MzQzdBO0YnRk9Go0bzRy9FP0onSjdKO0o/Sk9Kp0svSidOT06rTvtPK08vT2dPa05PUq9S/1NjUk9Ws1dfVU9aH1ojWidaO1o/Wk9at1tbWVNeI14nXjteP15PXrtfC19XXhtiH2IjYidiK2I3YjtiP2JPYr9jD2MrY1NiG2YfZiNmJ2YrZjdmO2Y/Zk9mw2cTZytnT2Ybah9qI2onaitqN2o7aj9qT2rHaxdrS2onbk9uy28bb0dtZ3Inck9yz3Mfc0Nxa3Yndk9203cfdz92J3pPetN613rbet9643rneut673rzevd6+3sfeyt7O3ongk+DH4M3gieGO4Y/hk+HH4cvhzOGG4ofiiOKJ4orijeKO4o/ik+LG4sniy+Jf44bjh+OI44njiuON447jj+OT48XjyOPK42Dkh+SI5InkiuSL5I3kjuSP5JPkw+TE5MjkyeSI5YnliuWT5bTltOW15bblt+W45bnluuW75bzlveW+5b/lwOXB5cLlw+XE5cjlh+aI5ormi+aT5rPmwebD5sTmx+aG54znk+ey57bnt+e558bnx+eF6I3olOix6LvovOi96L7ov+jA6MHowujD6MToxehl6YTpjumV6bDptOm16brpu+mD6o/qluqX6pjqmeqa6pvqnOqd6p7qn+qg6qHqouqj6qTqpeqm6qfqruqv6rTqtOq46rnqguuW65frnOud66Trpeum66rrrOut667rr+uz67TruOu564HsguyW7Jfsmeyc7J3spOyl7KbsqOyq7KvsrOyt7LHssuyz7Lbst+y47IDtge2W7ZftnO2d7aTtpe2m7ajtqe2q7avtrO2x7bLts+207bTttu237bjtae5/7pPulu6X7pnum+6c7p3upO6l7qbuqO6q7qvurO6x7rLutu637mrva+9+75Tvm++j76jvqe9s8H3wlfCW8JfwmPCZ8JrwovCj8KnwqvCr8KzwrfCu8K/wsPCx8LLws/C08LTwtfC28LfwuPC58LrwvPC98L7wyfDM8M3wz/DW8GzxfPGi8bTxbfJ88qHybvOg82/1nvWf9XD2cfad9nL3nPdy+HP4nPhz+XT5m/l0+nX6mvp1+3b7ePt5+3v7fPt++3/7gPuB+4L7g/uF+4f7iPuK+4z7j/uR+5T7lfuW+5f7mPs="}, "stm-back": {"w": 1.0, "h": 0.9452, "p": "ijCMMIoyiDOKM4o0jTWINY01hzaMOI04jDmKOgg8jTyIPYo9jEH0RgtTC1QMVQ1WDlcOV4dXiFeIV4lXileKV4tXi1eMV4xXjVd/V4dXiFeIV4lXileKV4tXi1eMV4xXjVeGWIdYllgPWYdZllmXWRBaEVqEWoVal1qYWoRahVqXWphahFuZWxJcE1yDXINciFyZXJpcE1yDXINcmVyaXBNdgl2LXYtdml2bXRRdFF2BXYJdi12MXZtdm10UXoFegl6MXpteFV+AX4BfjF+NX5xfnV8WX4xfjV+cX51fFmCOYI5gnWAXYBdgjmCeYJ5gF2F+YZ5hnmEYYhhie2J+YoZin2IYYhlie2J+Yp9ioGIZYxpje2N7Y35joGMaYxpje2N7Y35joWPgYxpkG2R7ZH5kG2UbZXtlfmUbZRxlHWUfZR9lIGUhZSFlImUiZSNlI2UkZSdlJ2UoZSllKWUqZSplK2UrZSxlLWUtZS5lLmUvZS9lMGUxZTFlMmUyZTNlM2U0ZTVlNWU2ZTZlN2U3ZThlOWU5ZTplOmU7ZTxlPGU9ZT1lPmU+ZT9lQGVAZUFlQWVCZUJlQ2VEZURlRWVFZUZlRmVHZUhlSGVJZUllSmVKZUtlTGVMZU1lTWVOZU5lT2VQZVBlUWVRZVJlUmVTZVRlVGVVZVVlVmVXZVdlWGVYZVllWWVaZVtlW2VcZVxlXWVdZV5lX2VfZWBlYGVhZWFlYmVjZWNlZGVkZWVlZWVmZWdlZ2VoZWhlaWVpZWpla2VrZWxlbGVtZW1lbmUcZh1mH2YfZiBmIWYhZiJmImYjZiNmJGYlZidmJ2YoZilmKWYqZipmK2YrZixmLWYtZi5mLmYvZi9mMGYxZjFmMmYyZjNmM2Y0ZjVmNWY2ZjZmN2Y3ZjhmOWY5ZjpmOmY7ZjxmPGY9Zj1mPmY+Zj9mQGZAZkFmQWZCZkJmQ2ZEZkRmRWZFZkZmRmZHZkhmSGZJZklmSmZKZktmTGZMZk1mTWZOZk5mT2ZQZlBmUWZRZlJmUmZTZlRmVGZVZlVmVmZXZldmWGZYZllmWWZaZltmW2ZcZlxmXWZdZl5mX2ZfZmBmYGZhZmFmYmZjZmNmZGZkZmVmZWZmZmdmZ2ZoZmhmaWZpZmpma2ZrZmxmbGZtZm1mbmZ7Zn5me2d7Z35nemh7aH5oemh6aH1ofmh5aXxpfWl4anlqfGp8anhqeGp7anxqd2t7a3trd2t7a5lsmmypbJptqW2abZttqm10bptum26qbqtudG50bptuq25zb3NvnG+db6tvc3BzcJ1wnXCscK1wc3BzcJ1wrXCtcHNxc3GecZ5xrXFzcXNxn3Guca5xc3Jzcp9yc3Nzc59zoHOvc7Bzc3Nzc59zoHOwc3N0c3ShdLB0oXSidLF0sXShdaJ1sXVzdnN2kXaidqN2snZzdnN2dnajdqN2snazdnN3c3d2d6N3s3dzd3N3kXeYd6R3pXe0d3N4c3h2eHp4pXileLV4c3lzeXt5iXmYeaV5tXlzeXN5pnmmebV5tnlzenN6pnqmerZ6c3t0e6d7p3u2e3R7dHune6h7t3u4e3R8dHynfKh8qXy4fHR8dXypfKl8uHx2fal9qn25fbl9dn52fqp+uX52fnd+qn6rfnd/eH+rf6t/un+7f3d/eH+rf7t/eICsgK2AvIC8gHmBrYGtgb2BeoGtgb2BvYGugq6CvYK+gnuCroKugr6Ce4Ovg7CDvoOwhLCEv4TAhLCEwISxhbGFwIXBhbKFwYXBhX6GsoZ/h7KHs4fCh8KHf4ezh7SHw4eAiLSIw4iAibSJtYnEicSJgYm0ibWJxIm1iraKxYqCiraKxYrGioOLtovGi4OMt4y4jMaMuIy4jMeMyIy4jciNuY25jciNuY66jsmOyY66j8mPuo+7j8qPy4+6kLuQvJC8kMuQzJC8kb2RzJHMkb2SzJK9kr2TzZPOk72TzpPPk72Uz5S9lc+V0JW9ldCVvZbQltGWvZbRlr2X0Ze9mNKY05iPmJCYvZjTmGmZbZlwmZCZkZm9mdOZbJqRmpuavZrUmtSakZq9mtSa1ZqVm72b1Ztxm4ibkZucm72b1ptsnIicnJy9nG6dd517nYSdip29ndedcZ10nX6dhZ2TnZWdvZ3XnZWevZ7YntielZ69ntie2Z69n72g2aC9oNqg26CXoduhvaGZopmivaLcotyimaOao72j3KPdo5qjvaPdo92jmqS9pN2km6SbpL2k3qSbpZylvaXfpd+lnKadpr2m36adpp2mvaadp56nvafgp+Gnnqeep72n4aeeqJ+ovajhqJ+pn6m9qeKp46mfqaCpvanjqeWroau9q+Sr5auhrL2s5azmrASsC6wPrKGsvazmrOasoa29reat560nri+uva7mruau6K4Mrieulq6XrqSupa6prquusq62rrmuva69r72v6a+rsL2w6bDqsLGxvbHqseqxvbHrsb2y67LrsqGyvbLrsuyyobO9s+yztbS2tL207bS9tO207rS9te617rW9tdS12rbTt9q347e5t7e5uLm9ufy5m7qhurG6t7q4uri6vbr8uqG6sbq4urm6vbq5u7m7vbu5vLm8vbz8vLm8ury9vPy8ur29vfy9ur27vb29/L2hvrq+u769vuO+/L6Lv6G/ur+7v72//L+hv7q/u7+9v/y/isChwLrAu8C9wPzAocC6wLvAvcDjwPzAocG6wbvBvcHQwdHB0sHTwdPB/MGhwrrCu8K9wvzCocK6wrvCvcL8wqHDpMO5w7rDu8P8w6HDpMO5w7rDu8P8w6HEpMS5xLrEu8T8xKHFucW6xbvF2sWhxbnFusW7xfzFoca5xr3G/Mahxr3Goce9x/zHocixyL3I/Mi6yLvIvcj0yPzIi8m6ybvJvcn8ybrKu8q9yuXK/Mq6yrvKvcr8yqHLusu7y73Locu6y7vLvcv8y6HMusy7zL3Moc2hzbrNu829zaHNos27zb3N4838zaHOos6izrvOvc78zqLOo869zvzOo8+9z/zPPdCj0KTQudD80KTQpdC60LvQ89A90T/RpdG60bvRPdGl0abRutG70abSptK60rvSvdL80qfTutO7073T/NOn07rTu9O90+XT/NOn1KjUutS71L3U5NT01PTU/NSo1KnUqdS51LrUu9S91PzUqdWp1bnVutW71b3V/NWq1rnWuta71r3W/Naq1rnWuta71r3W49bl1vzWq9e617vXvdfl1/zXute7173X/Nes2LrYu9i92PzYrNmt2brZu9m92b7Z/Nmi2a3Zutm72b7Zvtn82Z7arNqt2q7autq72r7avtrh2vzarduu267butu7277bv9v8267br9uw27rbu9u/28Db/Nuu3K/csNy63Lvc/Nyw3LDcsdy63Lvc/Nyx3brdu9383bHesd663rve/N6y3sneyd7K3szezN7N3s/e0N7Q3tHe0d7S3tPe097U3tTe1d7V3tbe/N6y37Lfyd/J38zfzN/N38/f0N/Q39Hf0d/S39Pf09/U39Tf1d/V39bf/N+y37PfvN/h3+Hf/N8L4LTgvOC84L3g/OC04bThvOG94dLh/OG04bXhveHl4fzhteK24r3ivuLl4vziteK24r7ivuLl4vzituO24+Xj/OO25L/k/OT85PzluOXK5fzlyeb85uXnuufK5+Xn5ejl6c3p5emK6rzqverF6ozqveq96sXqveu+68brvuy+7Mbsvuy/7Mbsx+zH7cjtx+3I7cfuyO7H78jvwu/b78fyyPKp8sfyyPLH88jzxvPH86n0tPTF9Mb0qfW19cX1xvV+9X/1f/WA9YD1gvWD9YP1hPWE9YX1hvWG9Yf1h/WI9Yj1ifWK9Yr1i/WL9Yz1jPWN9Y71jvWP9Y/1kPWR9ZH1kvWS9ZP1k/WU9ZX1lfWW9Zb1l/WX9Zj1mfWZ9Zr1mvWb9Zv1n/Wf9aD1ofWh9aL1ovWj9aP1pPWl9aX1pvWm9af1p/Wo9an1qfWq9ar1q/Wr9az1rfWt9a71rvWv9bD1sPWx9bH1svWy9bP1tPW09bX1tfW29bb1t/W49bj1ufW59br1uvW79bz1vPW99b31vvW+9b/1wPXA9cH1wfXC9cL1w/XE9cT1xfXl9eX25fbS+O74y/jS+NT42PjU+df51Po="}, "stm-pads": {"w": 1.0, "h": 0.9452, "p": "DBANEA4Q8BDxEPIQCREKEQsRDBENEQ4RDxEQERER7hHvEfAR8RHyEfMR9BEJEgoSCxIMEg0SDhIPEhASERISEu0S7hLuEu8S8BLxEvIS8xL0EvUS9hIIEwkTChMQExETEhMTE+0T7hPuE/UT9hP3EwgUCBQSFBMUFBTsFO0U7hT1FPYU9xQHFQgVCBUSFRMVFBXrFewV7RX2FfcV+BUHFggWCBYTFhQW6xbsFvcW+BYHFwgXExcUF+sX7Bf3F/gXBxgIGBMYFBjrGOwY9xj4GAcZCBkTGRQZ6xnsGfcZ+BkHGggaCBoSGhMaFBrrGuwa9xr4GgcbCBsIGxIbExsUG+wb7Rv2G/cbCBwJHBEcEhwTHOwc7RzuHPUc9hz3HAgdCR0KHQsdDB0NHQ4dDx0QHREdEh3tHe4d7h3vHfAd8R3yHfMd9B31HfYdCR4KHgseDB4NHg4eDx4QHhEe7h7uHu8e8B7xHvIe8x70HvUeCx8MHw0fDh8PH+8f8B/xH/If8x8GMAcwCDAIMAkwCjAGMQkxCjEGMgkyCjILMgYzCjMLMwY0CTQKNAY1BzUINQg1CTUKNQg6CDoHOwY8CjwKPQk+Bz8IPwg/CEQIRPRE9UQHRQlF80UGRglGCkbyRvdGBkcKR/dHBkgJSAdJCEkISfNJ9En1SfZJCE4ITvRO9U4HTwhP80/2TwZQCVAKUPJQBlEKUfJR91EGUglSClLyUgdTCFMJU/NT9FP1U/ZTB1kJWfZZBloKWvJa91oGWwpb8lv3Wwlc8lwHXQhdCF3zXfRd9V0HYwhj82P2YwZkCmTyZPdkBmUKZfJl92UGZglm8mYHZwhnCGfzZ/Rn9WcIaAhsCGwJbQZuCm7ybvduBm8Kb/Jv928GcAlw8nAHcQhxCHHzcfRx9XEHdwl3BngJeAZ5CnkGegl6B3sJeweBCIEIgQaCCYIGgwqDBoQJhAmFC5cMlw2XDpcPl++X8Jfxl/KX85cKmAuYDJgNmA6YD5gQmBGY7pjvmPCY8ZjymPOY9JgImQmZCpkLmQyZDZkOmQ+ZEJkRmRKZ7Znume6Z75nwmfKZ85n0mfWZ9pkImgiaCZoRmhKaE5rsmu2a7pr1mvaa95oImwibEpsTmxSb7Jvtm+6b9Zv2m/ebB5wInAicE5wUnOuc7Jz3nPicB50InROdFJ3rneyd9534nQeeCJ4TnhSe657snvee+J4HnwifE58Un+uf7J/3n/ifB6AIoAigE6AUoOug7KD3oPigB6EIoQihEqEToRSh66Hsoe2h9qH3ofihCKIIohKiE6Lsou2i9qL3ogijCaMKoxCjEaMSoxOj7aPuo+6j9KP1o/aj96MJpAqkC6QMpA2kDqQPpBCkEaTupO6k76TwpPGk8qTzpPSk9aQKpQulDKUNpQ6lD6UQpRGl7qXvpfCl8aXypfOl9KUMpg2mDqbwpvGm8qa1sfSx97GXspiymbKbspuytbK2spezmLOZs5qzm7Obs7OztLO2s7ez8LPxs/Kz87P0s/az97P4s/mz+rOXs5uzm7Ozs7SzuLPvs/Cz8bPys/Oz97P4s/mz+rP7s3i0ebSXtJu0m7SztLi08LTxtPK0+LT5tPq0drV3tXi1erV7tZe1m7WbtbO1tLW3tbi177XwtfG18rX4tfm1+rV1tna2d7Z4tnq2e7Z7tpe2mLaZtpq2m7abtrO2tLa1tra2t7bAtsG2wrbDtsS23bbett+277bwtvG28rb5tvq2dbd2t3u3e7eVt5u3tbe2t8C3wbfDt8S3xbfdt92337fgt/C38bfyt/O397f6t/u3dbh2uHu4e7jAuMS43bjguOG48LjxuPK487j0uPW49rj3uPi4+bj6uPu4dbl2uXq5e7l7ub65wLnEud254LnhuXW6drp3unq6e7p7usC6xLrduuC64bp2u3e7eLt5u3q7e7uYu5m7mru1u7a7wLvBu8K7w7vEu9273bveu9+74Lt3vHi8ebx6vJe8mLyZvJq8m7yzvLS8tby2vLe83ryXvZu9m72zvbi9l76bvpu+s764vpe/m7+bv7O/tL+3v7i/mMCZwJrAm8CbwLPAtMC1wLbAt8DCwMPA38CZwZrBtcG2wcDBwcHDwcTB3cHdwd/B4MHAwsTCxcLdwuDC4cLAw8TDxcPdw+DD4cPAxMTExcTdxODE4cSZxZrFtcW2xcDFwcXCxcPFxMXdxd3F3sXfxeDFl8aYxprGm8azxrTGtsa3xrjGwsbDxt7G38bxxvLG88b0xvXG9sb3xvjG+caXx5vHm8ezx7THt8e4x9/H8Mfxx/LH88f3x/jH+cf6x5fIm8ibyLPIuMi5yPDI8cjyyPjI+cj6yPvIB8kIyQjJCckKyQvJDMkNyQ7Jl8mbyZvJs8m0ybjJ8MnxyfLJ+Mn5yfrJ+8kHygjKCMoJygrKC8oMyg3KDsqXypjKmcqaypvKs8q0yrXKtsq3ysLKw8reyt/K8MrxyvLK+Mr5yvrK+8oHywjLCMsJywzLDcsOy5nLmsu1y7bLwMvBy8LLw8vEy93L3cvfy+DL4cvwy/HL8svzy/fL+Mv5y/rLB8wIzAjMDcwOzMDMxMzFzN3M4MzhzPLM88z0zPXM9sz3zPjM+cwHzQjNCM0NzQ7NwM3EzcXN3c3gzeHNB84IzgjODM4Nzg7OwM7Ezt3O4M7hzgfPCM8IzwnPCs8LzwzPDc8Oz5jPmc+az7TPtc+2z8DPwc/Dz8TP3c/dz97P38/gzwfQCNAI0AnQCtAL0AzQDdAO0JfQmNCZ0JrQm9Cb0LPQtNC20LfQuNCX0ZvRm9Gz0bTRuNGX0pvSm9Kz0rjSl9Ob05vTs9O007fTuNOX1JjUmdSa1JvUs9S01LXUttS31MHbwtvD28Tb2tvb29zbCtzA3MHcxNzF3Nnc3dwI3QndCt0M3Q3dv93A3cXd2N3d3QjeCd4K3gveDN4N3g7ev97F3sbe2N7d3gjfCN8M3w3fDt+/38Xfxt/Y393fB+AI4AjgDeAO4MDg3eDd4AfhCOEI4Q3hDuHB4cLhw+Ha4dvh3OHd4QjiCOIJ4gziDeIO4sLiw+La4tviCOMJ4wrjC+MM4w3jDuMI5AnkCuQL5AzkDeTy5PPk9OT25Pfk+OQK5fHl8uXz5ffl+OX55fvl8Obx5vLm+Ob55vrm++bw5/Hn8uf45/nn+uf75/Do8ejy6Pjo+ej66Pvo8Onx6fLp8+n36fjp+en66fvp8urz6vTq9er26vfq+Or56trswO3B7cLtxO3Z7drt2+3c7d3twO7E7sXu2e7d7t3u8u7z7vTu9e727vfu+O6/78Xvxu/Y793v8e/y7/Pv9+/47/nv++958L/wxfDG8Njw3fDw8PHw8vD48Pnw+vD78HjxefG/8cXx2PHd8e/x8PHx8fLx+PH58frx+/F28nfyePJ68nvywPLE8sXy2fLd8t3y8PLx8vLy+PL58vry+/J183bzd/N683vze/PB88Lzw/PE89rz2/Pc8/Dz8fPy8/Pz9/P48/nz+vP783X0dvR79Hv08fTy9PP09PT19Pb09/T49Pn0dfV29Xv1e/Xz9fT19fX29ff1dfZ29nv2e/Z093X3dvd393r3e/d793b4d/h4+Hn4evh7+Hf5ePl5+Xr5efo="}};
+</script>
+
+<!-- ============================================================
+     STRINGS. Every word on the page, in English (en) and Japanese (ja).
+     Same keys in both. {x} marks a value filled in by the page.
+     ============================================================ -->
+<script>
+window.STRINGS = {
+  en: {
+    ui: {
+      docTitle: "Siddhartha, engineer",
+      mark: "Siddhartha",
+      fullName: "Siddhartha Mahesha Pundit",
+      heroName: "Siddhartha",
+      heroLabel: "Introduction",
+      navLabel: "Sections",
+      navWork: "Work", navExp: "Experience", navPubs: "Research", navSkills: "Skills", navContact: "Contact",
+      langLabel: "Switch to Japanese (日本語)",
+      pitch: "A new future beyond every challenge",
+      role: "Engineer at Komatsu, Japan",
+      workTitle: "Things I've built",
+      workLead: "Hover or tap a panel to see the shape of the project. Open it for the full story.",
+      readCase: "Read the case study",
+      hwTitle: "Hardware",
+      hwLead: "Two boards I designed, from schematic to PCB. Hover, focus or tap one and the particles trace its copper.",
+      openBoard: "Open the board",
+      expTitle: "Where I've worked",
+      expLead: "Hover, focus or tap a role and the particles take the shape of that work.",
+      eduTitle: "Education",
+      at: "at",
+      pubTitle: "Research",
+      pubLead: "Each star is a paper. Lines join papers on related topics. Hover or tap a star, or a title below, to read it.",
+      filterLabel: "Filter by topic",
+      filterAll: "All",
+      pubClick: "Click to open the paper",
+      pubTap: "Tap again to open the paper",
+      pubPresented: "Presented",
+      pubPending: "Presented. Journal version under review.",
+      citations: "{n} citations",
+      skillsTitle: "What I work with",
+      skillsLead: "Point at a group, focus it or tap it, and the particles draw it.",
+      contactTitle: "Say hello",
+      contactLead: "Open to interesting problems in autonomy, AI and robotics. Email is the fastest way to reach me.",
+      copyEmail: "Copy email",
+      copied: "Email copied",
+      close: "Close",
+      builtWith: "Built with",
+      foot1: "Siddhartha, 2026",
+      months: ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"],
+      date: "{m} {y}"
+    },
+    shapes: {
+      truck: "Haul truck, 930E class",
+      drone: "Drone",
+      dna: "DNA double helix",
+      chip: "Microcontroller",
+      neural: "Neural network",
+      pcb555: "Copper of the 555 board",
+      pcbstm: "Front and back copper of the switchboard"
+    },
+    topics: { space: "Space", drones: "Drones", ml: "Machine learning" },
+    skillGroups: { lang: "Programming languages", web: "Web frameworks", ai: "AI and machine learning", cloud: "Cloud and tools", data: "Databases", spoken: "Spoken languages" },
+    skillNames: { "Google Cloud": "Google Cloud (Associate)", "AWS": "AWS (Foundations)", "Japanese": "Japanese, JLPT N3" },
+    projects: {
+      blood: {
+        title: "Fingerprint blood typing",
+        result: "Reads a blood group from a fingerprint in real time, on a low-cost standalone device.",
+        summary: "A small device that predicts blood group from fingerprint patterns, with no blood sample. Published at ICOCT 2025.",
+        blocks: [
+          { h: "The question", p: "Blood typing usually needs a lab, reagents and a blood draw. That takes time, and many places have no quick way to do it. A fingerprint costs nothing to read. Could its pattern give a fast first answer?" },
+          { tool: "fpvote", h: "Follow one fingerprint", hint: "Pick a pattern, then step through what the device does with it." },
+          { h: "Why an ensemble", p: "No single model decides. Several models each make a prediction from the same features, and the device reports the group most of them agree on, so one weak model can't swing the answer." },
+          { h: "Where it ended up", p: "Published at the International Conference on Computing Technologies 2025, in the IEEE proceedings." }
+        ],
+        stack: ["Ensemble learning", "Fingerprint sensor", "Standalone device"]
+      },
+      qkd: {
+        title: "Quantum key exchange",
+        result: "Sends data under BB84 quantum keys, hidden with quantum steganography.",
+        summary: "A secure messaging demo built on quantum key distribution, made for a post-quantum world.",
+        blocks: [
+          { h: "The threat", p: "Many of today's key exchange methods could be broken by future quantum computers. Quantum key distribution rests on physics instead: measuring a photon disturbs it." },
+          { tool: "bb84", h: "Run the exchange yourself", hint: "Alice sends twelve photons, each in a random basis. Bob measures each one in his own random guess of basis. They keep only the bits where their bases matched." },
+          { h: "Hiding the message", p: "The shared key then drives quantum steganography, which hides the message inside other data so an observer can't tell a secret is being sent at all. A Streamlit interface lets anyone run the whole exchange." },
+          { h: "Where it ended up", p: "A working end-to-end demo of quantum-secure transmission." }
+        ],
+        stack: ["BB84", "Quantum steganography", "Streamlit"]
+      },
+      greenfin: {
+        title: "ELINA GreenFin",
+        result: "Forecasts trends and risks in green finance to guide sustainable investment.",
+        summary: "An AI tool that gives investors a forward look at green finance.",
+        blocks: [
+          { h: "The gap", p: "Sustainable investors have plenty of history but little forward-looking signal on where green finance is heading, or where the risks are." },
+          { tool: "forecast", h: "Look further ahead", hint: "Stretch the horizon and watch the uncertainty widen. Turn on risk to mark the downside. The shape is an illustration, not real market data." },
+          { h: "How it works", p: "Predictive models trained on green finance data forecast the trend. The risks they surface are scored, and the result becomes short, readable insights for investors." },
+          { h: "Where it ended up", p: "A working forecasting tool that turns market data into investment insights." }
+        ],
+        stack: ["Predictive analytics", "Forecasting models", "Risk scoring"]
+      },
+      atlas: {
+        title: "Project A.T.L.A.S",
+        result: "Maps terrain automatically from GPS-tagged aerial images.",
+        summary: "Aerial Terrain Localization and Surveying: a drone system that replaces a walking survey with a flight.",
+        blocks: [
+          { h: "The walk it replaces", p: "Land surveys done on foot are slow and costly, and hard in rough terrain." },
+          { tool: "survey", h: "Fly the survey", hint: "The drone sweeps the site in lanes. Ground it has photographed becomes mapped terrain, and each pink mark is a GPS-tagged capture." },
+          { h: "From photos to a map", p: "Each aerial image is stored with its GPS position. Geospatial processing lines the images up by those coordinates and builds the terrain, which is then shown as a map." },
+          { h: "Where it ended up", p: "An automated pipeline from flight to finished terrain map." }
+        ],
+        stack: ["Drone", "GPS", "Geospatial processing"]
+      },
+      h555: {
+        title: "555 astable multivibrator",
+        result: "A square-wave oscillator on my own surface-mount PCB, inside a casing I designed.",
+        summary: "An astable 555 timer circuit, taken from schematic to a compact SMD board and an enclosure modelled in Blender.",
+        layers: ["Lid", "Components", "Copper", "Case"],
+        printAlt: ["3D render of the 555 board: the 8-pin timer, a trimmer, two diodes and the IN and OUT headers", "The board inside its open casing in Blender, beside the lid with cut-outs for the headers"],
+        blocks: [
+          { tool: "stack", h: "Take it apart", hint: "Drag the model or the slider to pull the lid, parts, copper and case apart. The copper is traced from my PCB layout." },
+          { tool: "timer", h: "Tune the oscillator", hint: "The capacitor charges through R1 and R2 and discharges through R2, so those three values set the frequency and duty cycle. These are example values, not the parts on the board." },
+          { h: "What went into it", p: "I designed the circuit, laid out the PCB with surface-mount parts and analysed how it behaves in practice. The casing keeps the IN and OUT headers reachable through the lid." },
+          { prints: true, h: "Render and casing", hint: "Printed here in two inks. Press an image to see the original." }
+        ],
+        stack: ["555 timer", "SMD PCB", "KiCad", "Blender"]
+      },
+      stm: {
+        title: "Smart switchboard",
+        result: "Measures power in real time and switches loads from a touchscreen, running on an STM32.",
+        summary: "A switchboard built around an STM32F103C8T6 that monitors power as it switches, with a touchscreen for control and readouts.",
+        layers: ["Touchscreen", "Pads", "Front copper", "Back copper"],
+        printAlt: ["3D render of the switchboard: the touchscreen module, two chips, a push button and the relay", "Schematic of the switchboard, built around the STM32F103C8T6"],
+        blocks: [
+          { tool: "stack", h: "Take it apart", hint: "Pull the touchscreen, pads and both copper layers apart. Front and back copper are traced from my two-layer PCB layout." },
+          { tool: "chain", h: "Follow the power", hint: "Each step is a part on my schematic. Select one to see its job." },
+          { h: "No separate supply", p: "An HLK-PM01 module turns the mains input into the board's own low-voltage supply, so the board measures power without an external adapter." },
+          { prints: true, h: "Render and schematic", hint: "Printed here in two inks. Press an image to see the original." }
+        ],
+        stack: ["STM32F103C8T6", "ACS712", "ILI9341 touchscreen", "KiCad"]
+      }
+    },
+    tools: {
+      fp: { patterns: { loop: "Loop", whorl: "Whorl", arch: "Arch" }, patternLabel: "Pattern", stepLabel: "Step",
+            steps: ["Scan", "Ridge flow", "Models predict", "Majority vote"],
+            say: ["The sensor captures the ridge pattern.", "Ridge direction is measured across the print. Each tick is the local flow.", "Several models make their own prediction from the same features.", "The votes are combined into one blood group."] },
+      bb84: { send: "Send new photons", eve: "Let Eve listen", rows: ["Alice's bit", "Alice's basis", "Bob's basis", "Bob reads", "Eve's basis", "Kept"],
+              clean: "Kept {k} of 12 bits. Every kept bit matches.",
+              caught: "Kept {k} of 12 bits, and {e} disagree. Errors like these tell Alice and Bob someone was listening.",
+              lucky: "Kept {k} of 12 bits, and none disagree this time. With Eve listening, about 1 kept bit in 4 is wrong, so a longer key would expose her.",
+              tableLabel: "Twelve photons, one per column" },
+      fc: { horizon: "Forecast horizon", near: "Near", far: "Far", risk: "Mark downside risk" },
+      sv: { progress: "Flight progress", play: "Fly the survey", pause: "Pause", mapped: "{pct}% mapped", lanes: "{n} of 6 lanes" },
+      stack: { spacing: "Layer spacing" },
+      timer: { freq: "Frequency", duty: "Duty cycle", r1: "R1", r2: "R2", c: "C" },
+      chain: [
+        ["Mains in", "220 V AC enters the board."],
+        ["HLK-PM01", "Turns mains into the board's own low-voltage DC supply."],
+        ["LM809", "Reset supervisor. Holds the microcontroller in reset until the supply is steady."],
+        ["ACS712", "Hall-effect current sensor. Its output voltage follows the load current."],
+        ["MID400 and 4N35", "Optocouplers. Signals cross between the mains side and the microcontroller with no direct electrical connection."],
+        ["STM32F103C8T6", "Reads the sensors, works out the power and runs the interface."],
+        ["ILI9341 touchscreen", "A 320 × 240 display with touch input, for control and power readouts."],
+        ["S202S02", "Solid-state relay that switches the load on the microcontroller's command."]
+      ]
+    },
+    experience: {
+      komatsu:  { role: "Engineer", org: "Komatsu Ltd, Japan", when: "Apr 2026 – now",
+                  impact: "Building software for FrontRunner, Komatsu's supervisory system for autonomous haul trucks." },
+      dese:     { role: "Project Intern", org: "DESE, Indian Institute of Science", when: "Dec 2024 – May 2025",
+                  impact: "Worked on a collaborative decision-making system for urban air mobility, with Boeing." },
+      cds:      { role: "Research Intern", org: "CDS, Indian Institute of Science", when: "Jan – Apr 2024",
+                  impact: "Built a context-aware hashing method into ntHash and ntCard: 6.57% faster, and steadier on repetitive genome regions." },
+      newspace: { role: "Fabrication Intern", org: "NewSpace Research and Technologies", when: "Nov – Dec 2022",
+                  impact: "Built, tested and tuned 75+ UAVs for the Indian Army's first offensive drone swarm, with 95% fully functional." }
+    },
+    education: {
+      iit: { role: "Minor in Artificial Intelligence", org: "IIT Ropar", when: "2025 – 2026", impact: "Neural networks, LLMs, computer vision, NLP and robotics. GPA 8.21." },
+      vtu: { role: "B.E. in Computer Science", org: "Visvesvaraya Technological University", when: "2021 – 2025", impact: "Data structures, algorithms, microcontrollers, AI and networks. GPA 8.79." }
+    }
+  },
+
+  ja: {
+    ui: {
+      docTitle: "シッダールタ｜エンジニア",
+      mark: "シッド",
+      fullName: "シッダールタ・マヘーシャ・パンディット",
+      heroName: "シッド",
+      heroLabel: "自己紹介",
+      navLabel: "セクション",
+      navWork: "制作", navExp: "経歴", navPubs: "研究", navSkills: "スキル", navContact: "連絡",
+      langLabel: "英語に切り替える (English)",
+      pitch: "挑戦の先に、新しい未来を",
+      role: "コマツ（日本）のエンジニア",
+      workTitle: "制作したもの",
+      workLead: "パネルにカーソルを合わせるかタップすると、プロジェクトの形が現れます。開くと詳細を読めます。",
+      readCase: "詳しく読む",
+      hwTitle: "ハードウェア",
+      hwLead: "回路図から基板まで設計した 2 枚のボードです。カーソルやフォーカスを合わせる、またはタップすると、粒子がその銅パターンをなぞります。",
+      openBoard: "基板を詳しく見る",
+      expTitle: "経歴",
+      expLead: "職歴にカーソルやフォーカスを合わせる、またはタップすると、粒子がその仕事の形に変わります。",
+      eduTitle: "学歴",
+      at: "／",
+      pubTitle: "研究",
+      pubLead: "星はそれぞれ一本の論文です。線は関連するテーマの論文をつないでいます。星や下のタイトルにカーソルを合わせるか、タップすると内容が表示されます。",
+      filterLabel: "テーマで絞り込む",
+      filterAll: "すべて",
+      pubClick: "クリックで論文を開く",
+      pubTap: "もう一度タップで論文を開く",
+      pubPresented: "発表済み",
+      pubPending: "発表済み。ジャーナル版は査読中です。",
+      citations: "被引用 {n} 件",
+      skillsTitle: "使える技術",
+      skillsLead: "分野にカーソルやフォーカスを合わせる、またはタップすると、粒子がその絵を描きます。",
+      contactTitle: "ご連絡はこちら",
+      contactLead: "自律システム、AI、ロボティクスの面白い課題を歓迎します。メールがいちばん早く届きます。",
+      copyEmail: "メールアドレスをコピー",
+      copied: "コピーしました",
+      close: "閉じる",
+      builtWith: "使用技術",
+      foot1: "シッダールタ, 2026",
+      months: ["1","2","3","4","5","6","7","8","9","10","11","12"],
+      date: "{y}年{m}月"
+    },
+    shapes: {
+      truck: "超大型ダンプトラック（930E クラス）",
+      drone: "ドローン",
+      dna: "DNA 二重らせん",
+      chip: "マイコン",
+      neural: "ニューラルネットワーク",
+      pcb555: "555 基板の銅パターン",
+      pcbstm: "スイッチボードの表裏の銅パターン"
+    },
+    topics: { space: "宇宙", drones: "ドローン", ml: "機械学習" },
+    skillGroups: { lang: "プログラミング言語", web: "Web フレームワーク", ai: "AI・機械学習", cloud: "クラウド・ツール", data: "データベース", spoken: "語学" },
+    skillNames: { "Google Cloud": "Google Cloud（Associate）", "AWS": "AWS（Foundations）", "Ensemble Learning": "アンサンブル学習", "Fine-tuning": "ファインチューニング", "Japanese": "日本語（JLPT N3）" },
+    projects: {
+      blood: {
+        title: "指紋で血液型判定",
+        result: "低コストな単体デバイスで、指紋から血液型をリアルタイムに判定します。",
+        summary: "採血なしで、指紋の紋様から血液型を予測する小型デバイス。ICOCT 2025 で論文として発表しました。",
+        blocks: [
+          { h: "出発点", p: "血液型の判定には通常、検査室、試薬、採血が必要です。時間がかかり、すぐに検査できない地域も多くあります。指紋なら読み取りに費用はかかりません。その紋様から、すばやく一次判定ができないか。" },
+          { tool: "fpvote", h: "指紋がたどる流れ", hint: "紋様の型を選び、デバイスの処理をステップごとに見てください。" },
+          { h: "アンサンブルにした理由", p: "一つのモデルだけでは決めません。同じ特徴から複数のモデルがそれぞれ予測し、多数が一致した血液型を表示します。弱いモデルが一つあっても、結果は揺らぎません。" },
+          { h: "成果", p: "国際会議 ICOCT 2025 で発表し、IEEE の論文集に掲載されました。" }
+        ],
+        stack: ["アンサンブル学習", "指紋センサー", "単体デバイス"]
+      },
+      qkd: {
+        title: "量子鍵配送",
+        result: "BB84 で共有した鍵と量子ステガノグラフィーで、データを安全に送ります。",
+        summary: "量子鍵配送をもとにした、ポスト量子時代のための安全なメッセージングのデモ。",
+        blocks: [
+          { h: "脅威", p: "現在広く使われている鍵交換方式の多くは、将来の量子コンピュータで破られる可能性があります。量子鍵配送は物理法則に基づきます。光子は測定すると状態が乱れるのです。" },
+          { tool: "bb84", h: "鍵交換を試す", hint: "アリスは 12 個の光子を、それぞれランダムな基底で送ります。ボブは自分でランダムに選んだ基底で測定します。基底が一致したビットだけを残します。" },
+          { h: "メッセージを隠す", p: "共有した鍵で量子ステガノグラフィーを行い、メッセージを別のデータの中に隠します。第三者には秘密が送られていること自体が分かりません。Streamlit の画面で、誰でも一連の流れを試せます。" },
+          { h: "成果", p: "量子安全な通信を最初から最後まで体験できるデモが完成しました。" }
+        ],
+        stack: ["BB84", "量子ステガノグラフィー", "Streamlit"]
+      },
+      greenfin: {
+        title: "ELINA GreenFin",
+        result: "グリーンファイナンスの動向とリスクを予測し、持続可能な投資判断を支えます。",
+        summary: "グリーンファイナンスの先行きを投資家に示す AI ツール。",
+        blocks: [
+          { h: "足りなかったもの", p: "サステナブル投資では過去のデータは豊富でも、今後の動向やリスクを示す先行指標が不足しています。" },
+          { tool: "forecast", h: "先を見通す", hint: "予測期間を延ばすと、不確実性が広がります。リスク表示をオンにすると下振れ部分に印が付きます。形はイメージで、実際の市場データではありません。" },
+          { h: "仕組み", p: "グリーンファイナンスのデータで学習した予測モデルが動向を予測します。見つかったリスクを評価し、投資家向けの短く読みやすいインサイトにまとめます。" },
+          { h: "成果", p: "市場データを投資のインサイトに変える予測ツールが完成しました。" }
+        ],
+        stack: ["予測分析", "予測モデル", "リスク評価"]
+      },
+      atlas: {
+        title: "Project A.T.L.A.S",
+        result: "GPS 付きの空撮画像から、地形を自動でマッピングします。",
+        summary: "Aerial Terrain Localization and Surveying。徒歩の測量をドローンの飛行に置き換えるシステムです。",
+        blocks: [
+          { h: "置き換える作業", p: "徒歩による土地測量は時間とコストがかかり、険しい地形では特に困難です。" },
+          { tool: "survey", h: "測量飛行を試す", hint: "ドローンはレーンに沿って往復します。撮影済みの地面が地形図になり、ピンクの印は GPS 付きの撮影地点です。" },
+          { h: "写真から地図へ", p: "空撮画像はそれぞれ GPS の位置とともに保存されます。地理空間処理でその座標をもとに画像を並べて地形を作り、地図として表示します。" },
+          { h: "成果", p: "飛行から地形図の完成までを自動化したパイプラインができました。" }
+        ],
+        stack: ["ドローン", "GPS", "地理空間処理"]
+      },
+      h555: {
+        title: "555 無安定マルチバイブレータ",
+        result: "自作の表面実装基板に組んだ方形波発振回路を、設計したケースに収めました。",
+        summary: "555 タイマーの無安定回路を、回路図から小型の SMD 基板、Blender で設計したケースまで仕上げました。",
+        layers: ["フタ", "部品", "銅パターン", "ケース"],
+        printAlt: ["555 基板の 3D レンダリング。8 ピンのタイマー、半固定抵抗、ダイオード 2 個、IN と OUT の端子", "Blender で開いたケースに収めた基板と、端子用の穴があるフタ"],
+        blocks: [
+          { tool: "stack", h: "分解して見る", hint: "モデルかスライダーをドラッグすると、フタ、部品、銅パターン、ケースが分かれます。銅パターンは私の基板レイアウトからなぞったものです。" },
+          { tool: "timer", h: "発振を調整する", hint: "コンデンサは R1 と R2 を通って充電し、R2 を通って放電します。この 3 つの値で周波数とデューティ比が決まります。値は例で、基板の実際の部品ではありません。" },
+          { h: "取り組んだこと", p: "回路を設計し、表面実装部品で基板をレイアウトして、実際の動作を解析しました。ケースはフタから IN と OUT の端子に手が届く形にしています。" },
+          { prints: true, h: "レンダリングとケース", hint: "2 色刷りで表示しています。画像を押すと元の画像が見られます。" }
+        ],
+        stack: ["555 タイマー", "SMD 基板", "KiCad", "Blender"]
+      },
+      stm: {
+        title: "スマートスイッチボード",
+        result: "STM32 で電力をリアルタイムに計測し、タッチスクリーンから負荷を切り替えます。",
+        summary: "STM32F103C8T6 を中心に、切り替えながら電力を監視するスイッチボード。操作と表示はタッチスクリーンで行います。",
+        layers: ["タッチスクリーン", "パッド", "表面の銅", "裏面の銅"],
+        printAlt: ["スイッチボードの 3D レンダリング。タッチスクリーン、IC 2 個、押しボタン、リレー", "STM32F103C8T6 を中心としたスイッチボードの回路図"],
+        blocks: [
+          { tool: "stack", h: "分解して見る", hint: "タッチスクリーン、パッド、両面の銅パターンを引き離せます。表と裏の銅は、2 層基板のレイアウトからなぞったものです。" },
+          { tool: "chain", h: "電力の流れをたどる", hint: "各ステップは回路図上の部品です。選ぶと役割が表示されます。" },
+          { h: "外部電源は不要", p: "HLK-PM01 モジュールが商用電源から基板用の低電圧電源を作るため、別のアダプターなしで電力を計測できます。" },
+          { prints: true, h: "レンダリングと回路図", hint: "2 色刷りで表示しています。画像を押すと元の画像が見られます。" }
+        ],
+        stack: ["STM32F103C8T6", "ACS712", "ILI9341 タッチスクリーン", "KiCad"]
+      }
+    },
+    tools: {
+      fp: { patterns: { loop: "蹄状紋", whorl: "渦状紋", arch: "弓状紋" }, patternLabel: "紋様", stepLabel: "ステップ",
+            steps: ["スキャン", "隆線の流れ", "各モデルが予測", "多数決"],
+            say: ["センサーが隆線の模様を読み取ります。", "指紋全体で隆線の向きを測ります。短い線がそれぞれの場所の流れです。", "同じ特徴から、複数のモデルがそれぞれ予測します。", "票をまとめて、一つの血液型を出します。"] },
+      bb84: { send: "光子を送り直す", eve: "イブに盗聴させる", rows: ["アリスのビット", "アリスの基底", "ボブの基底", "ボブの結果", "イブの基底", "採用"],
+              clean: "12 ビット中 {k} ビットを採用。採用したビットはすべて一致しています。",
+              caught: "12 ビット中 {k} ビットを採用し、{e} ビットが不一致です。この誤りで、アリスとボブは盗聴に気づきます。",
+              lucky: "12 ビット中 {k} ビットを採用し、今回は不一致がありません。イブが盗聴すると採用ビットの約 4 分の 1 が誤るため、鍵を長くすれば発覚します。",
+              tableLabel: "12 個の光子（1 列に 1 個）" },
+      fc: { horizon: "予測期間", near: "短い", far: "長い", risk: "下振れリスクを表示" },
+      sv: { progress: "飛行の進み具合", play: "測量飛行を開始", pause: "一時停止", mapped: "{pct}% 計測済み", lanes: "6 レーン中 {n}" },
+      stack: { spacing: "レイヤーの間隔" },
+      timer: { freq: "周波数", duty: "デューティ比", r1: "R1", r2: "R2", c: "C" },
+      chain: [
+        ["商用電源", "220 V の交流が基板に入ります。"],
+        ["HLK-PM01", "商用電源から基板用の低電圧直流を作ります。"],
+        ["LM809", "リセット監視 IC。電源が安定するまでマイコンをリセット状態に保ちます。"],
+        ["ACS712", "ホール効果式の電流センサー。出力電圧が負荷電流に比例します。"],
+        ["MID400 と 4N35", "フォトカプラ。電源側とマイコンの間で、電気的に絶縁したまま信号を伝えます。"],
+        ["STM32F103C8T6", "センサーを読み取って電力を計算し、画面を動かします。"],
+        ["ILI9341 タッチスクリーン", "320 × 240 のタッチ対応ディスプレイ。操作と電力表示を担います。"],
+        ["S202S02", "ソリッドステートリレー。マイコンの指示で負荷を切り替えます。"]
+      ]
+    },
+    experience: {
+      komatsu:  { role: "エンジニア", org: "コマツ（日本）", when: "2026年4月〜現在",
+                  impact: "無人ダンプトラック運行システム「FrontRunner」の管制システムのソフトウェアを開発しています。" },
+      dese:     { role: "プロジェクトインターン", org: "インド理科大学院（IISc）DESE", when: "2024年12月〜2025年5月",
+                  impact: "ボーイングとの共同で、都市航空交通（UAM）向けの協調的意思決定システムに取り組みました。" },
+      cds:      { role: "リサーチインターン", org: "インド理科大学院（IISc）CDS", when: "2024年1月〜4月",
+                  impact: "ntHash と ntCard にコンテキストを考慮したハッシュ手法を組み込み、6.57% の高速化と、反復の多いゲノム領域での安定性向上を実現しました。" },
+      newspace: { role: "製作インターン", org: "NewSpace Research and Technologies", when: "2022年11月〜12月",
+                  impact: "インド陸軍初の攻撃型スウォームドローン向けに 75 機以上の UAV を製作・試験・改良し、95% が完全に機能しました。" }
+    },
+    education: {
+      iit: { role: "人工知能 副専攻", org: "インド工科大学ロパール校（IIT Ropar）", when: "2025年〜2026年", impact: "ニューラルネットワーク、LLM、コンピュータビジョン、自然言語処理、ロボティクス。GPA 8.21。" },
+      vtu: { role: "コンピュータサイエンス工学士", org: "ヴィシュヴェシュヴァラヤ工科大学（VTU）", when: "2021年〜2025年", impact: "データ構造、アルゴリズム、マイコン、AI、ネットワーク。GPA 8.79。" }
+    }
+  }
+};
+</script>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+{
+const S = window.SITE;
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt = (s, o) => String(s).replace(/\{(\w+)\}/g, (_, k) => o[k] ?? '');
+const REDUCE = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const COARSE = matchMedia('(pointer: coarse)').matches;
+const isMobile = () => innerWidth <= 860;
+const byId = Object.fromEntries(S.projects.map(p => [p.id, p]));
+const FIELDS = [['var(--dot)','var(--on-dot)'],['var(--ink)','var(--bg)'],['var(--hot)','var(--on-hot)'],['var(--muted)','var(--bg)']];
+
+let LANG = 'en';
+try { const v = localStorage.getItem('lang'); if(v === 'ja' || v === 'en') LANG = v; } catch {}
+const L = () => window.STRINGS[LANG];
+const U = () => L().ui;
+const skillName = s => L().skillNames[s] || s;
+const dateStr = (y, m) => fmt(U().date, { y, m: U().months[m - 1] });
+
+/* ---------- scene state (shared with 3D) ---------- */
+const st = { mode: 'name', stage: $('.hero .stage'), explodeT: 0, drag: 0, dirty: true, cs: {}, caseId: null,
+  expShape: 'truck', hwId: S.hardware[0].id, hwShape: S.hardware[0].shape, skill: -1, skillG: -1,
+  pub: -1, filter: 'all', onCase: null, onLabels: null, onLang: null, onResize: null };
+let activeId = S.projects[0].id;
+let section = 'name';
+let caseOpen = null, returnFocus = null;
+let panels = [];
+
+/* ================= RENDER (all text) ================= */
+function renderStatic(){
+  document.documentElement.lang = LANG;
+  document.title = U().docTitle;
+  $$('[data-i18n]').forEach(el => { el.textContent = U()[el.dataset.i18n]; });
+  $$('[data-i18n-aria]').forEach(el => el.setAttribute('aria-label', U()[el.dataset.i18nAria]));
+  $$('[data-i18n-title]').forEach(el => el.setAttribute('title', U()[el.dataset.i18nTitle]));
+  $('#mail').textContent = S.links.email;
+  $('#mail').href = 'mailto:' + S.links.email;
+  $('#gh').href = S.links.github;
+  $('#li').href = S.links.linkedin;
+}
+function renderWork(){
+  $('#acc').innerHTML = S.projects.map((p, i) => {
+    const t = L().projects[p.id], [f, ft] = FIELDS[i % FIELDS.length];
+    return `<button class="panel" type="button" data-id="${esc(p.id)}" aria-expanded="false" style="--f:${f};--ft:${ft}">
+      <span class="p-v" aria-hidden="true">${esc(t.title)}</span>
+      <span class="p-body">
+        <span class="p-title">${esc(t.title)}</span>
+        <span class="p-result">${esc(t.result)}</span>
+        <span class="p-stack">${esc(t.stack.join(', '))}</span>
+        <span class="p-open">${esc(U().readCase)}</span>
+      </span></button>`;
+  }).join('');
+  panels = $$('.panel');
+  setActive(activeId);
+}
+const rowHTML = (kind, item, t) => `<li data-shape="${esc(item.shape)}"><span class="yr">${esc(t.when)}</span>
+  <div class="ev" tabindex="0"><div><span class="role">${esc(t.role)}</span> <span class="co">${esc(U().at)} ${esc(t.org)}</span></div><p class="imp">${esc(t.impact)}</p><div class="spot" aria-hidden="true"></div></div></li>`;
+function renderExp(){
+  $('#tl').innerHTML = S.experience.map(e => rowHTML('exp', e, L().experience[e.id])).join('');
+  $('#edu').innerHTML = S.education.map(e => rowHTML('edu', e, L().education[e.id])).join('');
+  $('#exp-cap').textContent = L().shapes[st.expShape] || '';
+  expPinned = null; markExp(null);
+}
+function renderPubs(){
+  const ids = ['all', ...S.topics];
+  $('#filters').innerHTML = ids.map(t => `<button class="chip" type="button" data-topic="${t}" aria-pressed="${st.filter === t}">${esc(t === 'all' ? U().filterAll : L().topics[t])}</button>`).join('');
+  $('#pubs').innerHTML = S.publications.map((p, i) => `<li data-i="${i}">
+      ${p.url ? `<a class="pt" href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.title)}</a>` : `<span class="pt" tabindex="0">${esc(p.title)}</span>`}
+      ${p.presented ? `<span class="tag">${esc(U().pubPresented)}</span>` : ''}
+      <span class="pv">${esc(p.venue)}, ${esc(dateStr(p.year, p.month))}</span></li>`).join('');
+  $('#hot').innerHTML = S.publications.map((p, i) => p.url
+    ? `<a href="${esc(p.url)}" target="_blank" rel="noopener" tabindex="-1" data-i="${i}"><span>${esc(dateStr(p.year, p.month))}</span></a>`
+    : `<a tabindex="-1" data-i="${i}" role="presentation"><span>${esc(dateStr(p.year, p.month))}</span></a>`).join('');
+  applyFilter();
+  showTip();
+}
+function renderSkills(){
+  $('#groups').innerHTML = S.skills.map((g, gi) => `<div data-g="${gi}" tabindex="0"><h3>${esc(L().skillGroups[g.id])}</h3><ul class="skills">${
+    g.items.map(s => { const m = skillName(s).match(/^(.*?)(?:\s*[（(](.*)[）)]|,\s*(.*))?$/);
+      return `<li class="skill">${esc(m[1])}${m[2] || m[3] ? `<small>${esc(m[2] || m[3])}</small>` : ''}</li>`; }).join('')}</ul><div class="spot" aria-hidden="true"></div></div>`).join('');
+  showGroup(st.skillG);
+}
+function renderHw(){
+  $('#boards').innerHTML = S.hardware.map(h => { const t = L().projects[h.id];
+    return `<li class="board" data-id="${esc(h.id)}"><h3>${esc(t.title)}</h3><p>${esc(t.result)}</p><p class="parts">${esc(t.stack.join(', '))}</p>
+      <button class="btn" type="button" data-open="${esc(h.id)}">${esc(U().openBoard)}</button></li>`; }).join('');
+  setHw(st.hwId);
+}
+function renderAll(){
+  renderStatic(); renderWork(); renderHw(); renderExp(); renderPubs(); renderSkills();
+  if(caseOpen){ const top = caseCol.scrollTop; fillCase(caseOpen); caseCol.scrollTop = top; }
+}
+
+/* ---------- skills: one particle illustration per group ---------- */
+function showGroup(g){
+  if(!(g >= 0 && g < S.skills.length)) g = 0;
+  const changed = st.skillG !== g;
+  st.skillG = g;
+  $$('#groups > div').forEach(d => d.classList.toggle('on', +d.dataset.g === g));
+  $('#sk-cap').textContent = L().skillGroups[S.skills[g].id];
+  if(changed && st.onSkill) st.onSkill(S.skills[g].id);
+  if(section === 'lattice') applySection();
+  st.dirty = true;
+}
+const groupsEl = $('#groups');
+const rowOf = e => e.target.closest('#groups > div');
+groupsEl.addEventListener('pointerover', e => { const r = rowOf(e); if(r && e.pointerType === 'mouse') showGroup(+r.dataset.g); });
+groupsEl.addEventListener('focusin', e => { const r = rowOf(e); if(r) showGroup(+r.dataset.g); });
+groupsEl.addEventListener('click', e => { const r = rowOf(e); if(r) showGroup(+r.dataset.g); });
+
+/* ---------- hardware ---------- */
+const hwById = Object.fromEntries(S.hardware.map(h => [h.id, h]));
+function setHw(id){
+  st.hwId = id; st.hwShape = hwById[id].shape;
+  $$('.board').forEach(b => b.classList.toggle('on', b.dataset.id === id));
+  $('#hw-cap').textContent = L().shapes[st.hwShape] || '';
+  if(section === 'hw') applySection();
+}
+const boardsEl = $('#boards');
+boardsEl.addEventListener('pointerover', e => { const b = e.target.closest('.board'); if(b) setHw(b.dataset.id); });
+boardsEl.addEventListener('focusin', e => { const b = e.target.closest('.board'); if(b) setHw(b.dataset.id); });
+boardsEl.addEventListener('click', e => { const o = e.target.closest('[data-open]'); if(o) openCase(o.dataset.open, o); });
+
+/* ---------- copy email ---------- */
+$('#copy').addEventListener('click', async e => {
+  const b = e.currentTarget;
+  try { await navigator.clipboard.writeText(S.links.email); b.textContent = U().copied; }
+  catch { b.textContent = S.links.email; }
+  setTimeout(() => b.textContent = U().copyEmail, 2200);
+});
+
+/* ---------- accordion ---------- */
+function setActive(id){
+  activeId = id;
+  panels.forEach(p => { const on = p.dataset.id === id; p.classList.toggle('on', on); p.setAttribute('aria-expanded', on); });
+  if(section === 'work') applySection();
+}
+let lastPointer = 'mouse';
+$('#acc').addEventListener('pointerdown', e => lastPointer = e.pointerType);
+$('#acc').addEventListener('pointerover', e => { const p = e.target.closest('.panel'); if(p && e.pointerType === 'mouse') setActive(p.dataset.id); });
+$('#acc').addEventListener('focusin', e => { const p = e.target.closest('.panel'); if(p) setActive(p.dataset.id); });
+$('#acc').addEventListener('click', e => {
+  const p = e.target.closest('.panel'); if(!p) return;
+  if(lastPointer !== 'mouse' && p.dataset.id !== activeId){ setActive(p.dataset.id); lastPointer = 'mouse'; return; }
+  openCase(p.dataset.id, p);
+});
+
+/* ---------- experience: shape-shifting beads ---------- */
+let expPinned = null;
+function setExp(shape, li){
+  st.expShape = shape || 'truck';
+  $('#exp-cap').textContent = L().shapes[st.expShape] || '';
+  markExp(li);
+  if(section === 'exp') applySection();
+}
+function markExp(li){
+  $$('#experience .tl li').forEach(x => x.classList.toggle('on', x === li));
+  st.expEl = li || null;
+}
+const expRoot = $('#experience');
+expRoot.addEventListener('pointerover', e => { if(e.pointerType !== 'mouse') return; const li = e.target.closest('.tl li'); if(li) setExp(li.dataset.shape, li); });
+expRoot.addEventListener('pointerout', e => { if(e.pointerType !== 'mouse') return; const li = e.target.closest('.tl li'); if(li && !li.contains(e.relatedTarget)) setExp(expPinned ? expPinned.dataset.shape : 'truck', expPinned); });
+expRoot.addEventListener('focusin', e => { const li = e.target.closest('.tl li'); if(li) setExp(li.dataset.shape, li); });
+expRoot.addEventListener('focusout', e => { if(!expRoot.contains(e.relatedTarget) || !e.relatedTarget.closest('.tl li')) setExp('truck', null); });
+let expPtr = 'mouse';
+expRoot.addEventListener('pointerdown', e => { expPtr = e.pointerType; });
+expRoot.addEventListener('click', e => {
+  const li = e.target.closest('.tl li');
+  if(!li || expPtr === 'mouse'){ return; }
+  if(expPinned === li){ expPinned = null; setExp('truck', null); li.querySelector('.ev').blur(); }
+  else { expPinned = li; setExp(li.dataset.shape, li); }
+});
+
+/* ---------- publications: constellation ---------- */
+function applyFilter(){
+  $$('#filters .chip').forEach(b => b.setAttribute('aria-pressed', b.dataset.topic === st.filter));
+  $$('#pubs li').forEach(li => { const p = S.publications[+li.dataset.i]; li.classList.toggle('dim', st.filter !== 'all' && !p.topics.includes(st.filter)); });
+  st.dirty = true;
+}
+$('#filters').addEventListener('click', e => { const b = e.target.closest('.chip'); if(!b) return; st.filter = b.dataset.topic; applyFilter(); });
+const tip = $('#tip');
+function setPub(i){
+  if(st.pub === i) return;
+  st.pub = i;
+  $$('#pubs li').forEach(li => li.classList.toggle('on', +li.dataset.i === i));
+  showTip(); st.dirty = true;
+}
+let pubPointer = 'mouse';
+function showTip(){
+  const i = st.pub;
+  if(i < 0){ tip.classList.remove('on'); return; }
+  const p = S.publications[i];
+  const cites = p.citations != null ? `<span>${esc(fmt(U().citations, { n: p.citations }))}</span>` : '';
+  const hint = p.url ? (pubPointer === 'mouse' ? U().pubClick : U().pubTap) : U().pubPending;
+  tip.innerHTML = `<b lang="en">${esc(p.title)}</b><span lang="en">${esc(p.venue)}, ${esc(p.place)}</span><span>${esc(dateStr(p.year, p.month))}</span>${cites}<em>${esc(hint)}</em>`;
+  tip.classList.add('on');
+}
+const pubList = $('#pubs');
+pubList.addEventListener('pointerover', e => { const li = e.target.closest('li'); if(li){ pubPointer = e.pointerType; setPub(+li.dataset.i); } });
+pubList.addEventListener('pointerleave', () => setPub(-1));
+pubList.addEventListener('focusin', e => { const li = e.target.closest('li'); if(li){ pubPointer = 'mouse'; setPub(+li.dataset.i); } });
+pubList.addEventListener('focusout', () => setPub(-1));
+const hot = $('#hot');
+hot.addEventListener('pointerover', e => { const a = e.target.closest('a'); if(a && e.pointerType === 'mouse'){ pubPointer = 'mouse'; setPub(+a.dataset.i); } });
+hot.addEventListener('pointerout', e => { const a = e.target.closest('a'); if(a && e.pointerType === 'mouse' && !a.contains(e.relatedTarget)) setPub(-1); });
+hot.addEventListener('pointerdown', e => { pubPointer = e.pointerType; });
+hot.addEventListener('click', e => {
+  const a = e.target.closest('a'); if(!a) return;
+  const i = +a.dataset.i;
+  if(pubPointer !== 'mouse' && st.pub !== i){ e.preventDefault(); setPub(i); return; }
+  if(!a.hasAttribute('href')){ e.preventDefault(); setPub(i); }
+});
+document.addEventListener('pointerdown', e => {
+  if(e.pointerType === 'mouse' || st.pub < 0) return;
+  if(!e.target.closest('#hot a') && !e.target.closest('#pubs')) setPub(-1);
+});
+
+/* ---------- section tracking ---------- */
+const sections = $$('[data-scene]');
+const navLinks = $$('.nav nav a');
+function applySection(){
+  if(caseOpen) return;
+  const sec = sections.find(s => s.dataset.scene === section);
+  if(section === 'work'){
+    st.mode = byId[activeId].shape;
+    st.stage = panels.find(p => p.dataset.id === activeId) || sec;
+  } else if(section === 'hw'){
+    st.mode = st.hwShape; st.stage = sec.querySelector('.stage');
+  } else if(section === 'exp'){
+    st.mode = st.expShape;
+    st.stage = (isMobile() && st.expEl && st.expEl.isConnected) ? st.expEl.querySelector('.spot') : sec.querySelector('.stage');
+  } else if(section === 'lattice'){
+    const row = $(`#groups > div[data-g="${st.skillG}"]`);
+    st.mode = section; st.stage = (isMobile() && row) ? row.querySelector('.spot') : sec.querySelector('.stage');
+  } else {
+    st.mode = section; st.stage = sec.querySelector('.stage');
+  }
+  if(section !== 'stars') setPub(-1);
+  st.dirty = true;
+}
+function track(){
+  const mid = innerHeight * 0.5;
+  let cur = sections[0];
+  for(const s of sections){ const r = s.getBoundingClientRect(); if(r.top <= mid) cur = s; }
+  const id = cur.dataset.scene;
+  navLinks.forEach(a => a.setAttribute('aria-current', a.getAttribute('href') === '#' + (cur.dataset.nav || cur.id)));
+  if(id !== section){ section = id; applySection(); }
+  st.dirty = true;
+}
+let ticking = false;
+addEventListener('scroll', () => { if(!ticking){ ticking = true; requestAnimationFrame(() => { ticking = false; track(); }); } }, { passive: true });
+
+/* ---------- case study ---------- */
+const caseEl = $('#case'), caseCol = $('#case-col'), caseStage = $('#case-stage'), labelsEl = $('#labels');
+const T_ = () => L().tools;
+
+/* BB84: real protocol rules, random each round */
+const rb = () => Math.random() < 0.5 ? 1 : 0, rbase = () => Math.random() < 0.5 ? '+' : 'x';
+function newPhotons(){ return Array.from({ length: 12 }, () => ({ a: rb(), ab: rbase(), eb: rbase(), bb: rbase(), r1: rb(), r2: rb() })); }
+function runBB84(cs){
+  for(const p of cs.ph){
+    let inB = p.ab, inBit = p.a;
+    if(cs.eve){ p.ev = p.eb === p.ab ? p.a : p.r1; inB = p.eb; inBit = p.ev; }
+    p.br = p.bb === inB ? inBit : p.r2;
+    p.kept = p.bb === p.ab; p.err = p.kept && p.br !== p.a;
+  }
+}
+const glyph = (basis, bit) => { const a = basis === '+' ? (bit ? 90 : 0) : (bit ? 135 : 45), r = a * Math.PI / 180, dx = Math.cos(r) * 7, dy = Math.sin(r) * 7;
+  return `<svg viewBox="0 0 18 18" aria-hidden="true"><line x1="${(9 - dx).toFixed(1)}" y1="${(9 + dy).toFixed(1)}" x2="${(9 + dx).toFixed(1)}" y2="${(9 - dy).toFixed(1)}"/></svg>`; };
+const bsym = b => b === '+' ? '+' : '×';
+
+/* 555 astable: f = 1.44 / ((R1 + 2 R2) C), duty = (R1 + R2) / (R1 + 2 R2) */
+const logv = (t, a, b) => a * Math.pow(b / a, t / 100);
+const ohm = v => v >= 1e3 ? (v / 1e3).toPrecision(v < 1e4 ? 2 : 3).replace(/\.0+$/, '') + ' kΩ' : Math.round(v) + ' Ω';
+const farad = v => v >= 1e-6 ? +(v * 1e6).toPrecision(2) + ' µF' : +(v * 1e9).toPrecision(2) + ' nF';
+const hz = v => v >= 1e3 ? +(v / 1e3).toPrecision(3) + ' kHz' : +v.toPrecision(3) + ' Hz';
+
+const TOOLS = {
+  fpvote: {
+    html(){ const T = T_().fp, cs = st.cs;
+      return `<div class="seg" role="group" aria-label="${esc(T.patternLabel)}">${['loop', 'whorl', 'arch'].map(k => `<button type="button" data-pat="${k}" aria-pressed="${cs.pat === k}">${esc(T.patterns[k])}</button>`).join('')}</div>
+      <div class="seg steps" role="group" aria-label="${esc(T.stepLabel)}">${T.steps.map((s, i) => `<button type="button" data-step="${i}" aria-pressed="${cs.step === i}"><b>${i + 1}</b>${esc(s)}</button>`).join('')}</div>
+      <p class="say" aria-live="polite">${esc(T.say[cs.step])}</p>`; },
+    init(el){ el.addEventListener('click', e => { const b = e.target.closest('button'); if(!b) return;
+      if(b.dataset.pat) st.cs.pat = b.dataset.pat; if(b.dataset.step) st.cs.step = +b.dataset.step; rerender(el); }); }
+  },
+  bb84: {
+    html(){ const T = T_().bb84, cs = st.cs; runBB84(cs);
+      const row = (label, cells, cls = '') => `<tr class="${cls}"><th scope="row">${esc(label)}</th>${cells.join('')}</tr>`;
+      const k = cs.ph.filter(p => p.kept).length, e = cs.ph.filter(p => p.err).length;
+      const say = !cs.eve ? T.clean : e ? T.caught : T.lucky;
+      return `<div class="qk"><table><caption class="sr">${esc(T.tableLabel)}</caption>
+        ${row(T.rows[0], cs.ph.map(p => `<td>${p.a}</td>`))}
+        ${row(T.rows[1], cs.ph.map(p => `<td title="${bsym(p.ab)}">${glyph(p.ab, p.a)}<span class="sr">${bsym(p.ab)}</span></td>`))}
+        ${cs.eve ? row(T.rows[4], cs.ph.map(p => `<td>${bsym(p.eb)}</td>`), 'eve') : ''}
+        ${row(T.rows[2], cs.ph.map(p => `<td>${bsym(p.bb)}</td>`))}
+        ${row(T.rows[3], cs.ph.map(p => `<td>${p.br}</td>`))}
+        ${row(T.rows[5], cs.ph.map(p => p.kept ? `<td class="${p.err ? 'e' : 'k'}">${p.br}</td>` : `<td class="x">–</td>`))}
+      </table></div>
+      <div class="row2"><button class="btn" type="button" data-act="send">${esc(T.send)}</button><button class="tog" type="button" data-act="eve" aria-pressed="${cs.eve}">${esc(T.eve)}</button></div>
+      <p class="say" aria-live="polite">${esc(fmt(say, { k, e }))}</p>`; },
+    init(el){ el.addEventListener('click', e => { const b = e.target.closest('[data-act]'); if(!b) return;
+      if(b.dataset.act === 'send') st.cs.ph = newPhotons(); else st.cs.eve = !st.cs.eve; st.cs.t0 = performance.now(); rerender(el); }); }
+  },
+  forecast: {
+    html(){ const T = T_().fc, cs = st.cs;
+      return `<label class="rng">${esc(T.horizon)}<input type="range" id="fc-h" min="15" max="100" value="${Math.round(cs.h * 100)}"></label>
+      <div class="ends" aria-hidden="true"><span>${esc(T.near)}</span><span>${esc(T.far)}</span></div>
+      <div class="row2"><button class="tog" type="button" id="fc-risk" aria-pressed="${cs.risk}">${esc(T.risk)}</button></div>`; },
+    init(el){ el.querySelector('#fc-h').addEventListener('input', e => { st.cs.h = e.target.value / 100; st.dirty = true; });
+      el.querySelector('#fc-risk').addEventListener('click', e => { st.cs.risk = !st.cs.risk; e.currentTarget.setAttribute('aria-pressed', st.cs.risk); st.dirty = true; }); }
+  },
+  survey: {
+    html(){ const T = T_().sv, cs = st.cs;
+      return `<label class="rng">${esc(T.progress)}<input type="range" id="sv-p" min="0" max="1000" value="${Math.round(cs.p * 1000)}"></label>
+      <div class="row2"><button class="tog" type="button" id="sv-play" aria-pressed="${cs.play}">${esc(cs.play ? T.pause : T.play)}</button></div>
+      <p class="readout" id="sv-read"></p>`; },
+    init(el){ const r = el.querySelector('#sv-p'), pb = el.querySelector('#sv-play');
+      r.addEventListener('input', () => { st.cs.p = r.value / 1000; st.cs.play = false; syncSurvey(); });
+      pb.addEventListener('click', () => { if(st.cs.p >= 1) st.cs.p = 0; st.cs.play = !st.cs.play; if(REDUCE && st.cs.play){ st.cs.p = 1; st.cs.play = false; } syncSurvey(); });
+      syncSurvey(); }
+  },
+  stack: {
+    html(){ return `<label class="rng">${esc(T_().stack.spacing)}<input type="range" id="explode" min="0" max="100" value="${Math.round(st.explodeT * 100)}"></label>`; },
+    init(el){ const ex = el.querySelector('#explode'); ex.addEventListener('input', () => { st.explodeT = ex.value / 100; st.dirty = true; }); }
+  },
+  timer: {
+    html(){ const T = T_().timer, cs = st.cs;
+      const k = (id, lab, v) => `<label>${esc(lab)}<input type="range" id="${id}" min="0" max="100" value="${v}"><output id="${id}-o"></output></label>`;
+      return `<div class="knobs">${k('t-r1', T.r1, cs.r1)}${k('t-r2', T.r2, cs.r2)}${k('t-c', T.c, cs.c)}</div>
+      <canvas class="wave" id="wave" aria-hidden="true"></canvas>
+      <p class="readout" id="t-read" aria-live="polite"></p>`; },
+    init(el){ ['r1', 'r2', 'c'].forEach(n => el.querySelector('#t-' + n).addEventListener('input', e => { st.cs[n] = +e.target.value; drawTimer(); })); drawTimer(); }
+  },
+  chain: {
+    html(){ const C = T_().chain, cs = st.cs;
+      return `<ol class="chain">${C.map(([n, d], i) => `<li><button type="button" data-i="${i}" aria-expanded="${cs.chain === i}"><b>${esc(n)}</b><span>${esc(d)}</span></button></li>`).join('')}</ol>`; },
+    init(el){ el.addEventListener('click', e => { const b = e.target.closest('[data-i]'); if(!b) return; const i = +b.dataset.i;
+      st.cs.chain = st.cs.chain === i ? -1 : i; el.querySelectorAll('[data-i]').forEach(x => x.setAttribute('aria-expanded', +x.dataset.i === st.cs.chain)); }); }
+  }
+};
+function rerender(el){
+  const a = document.activeElement, keyOf = x => x && el.contains(x) ? Object.entries(x.dataset).map(([k, v]) => `[data-${k.replace(/[A-Z]/g, m => '-' + m.toLowerCase())}="${v}"]`).join('') : '';
+  const sel = keyOf(a);
+  el.querySelector('.tb').innerHTML = TOOLS[el.dataset.tool].html();
+  if(sel){ const f = el.querySelector(sel); if(f) f.focus({ preventScroll: true }); }
+  st.dirty = true;
+}
+function syncSurvey(){
+  const T = T_().sv, cs = st.cs, r = $('#sv-p'), pb = $('#sv-play'), rd = $('#sv-read');
+  if(!r) return;
+  r.value = Math.round(cs.p * 1000);
+  pb.setAttribute('aria-pressed', cs.play); pb.textContent = cs.play ? T.pause : T.play;
+  rd.innerHTML = `${esc(fmt(T.mapped, { pct: Math.round(cs.p * 100) }))}<small>${esc(fmt(T.lanes, { n: Math.min(6, Math.floor(cs.p * 6 + 1e-6)) }))}</small>`;
+  st.dirty = true;
+}
+function drawTimer(){
+  const cv = $('#wave'); if(!cv || !caseOpen) return;
+  const cs = st.cs, T = T_().timer;
+  const R1 = logv(cs.r1, 1e3, 1e5), R2 = logv(cs.r2, 1e3, 1e5), C = logv(cs.c, 1e-7, 1e-4);
+  const f = 1.44 / ((R1 + 2 * R2) * C), duty = (R1 + R2) / (R1 + 2 * R2);
+  $('#t-r1-o').textContent = ohm(R1); $('#t-r2-o').textContent = ohm(R2); $('#t-c-o').textContent = farad(C);
+  $('#t-read').innerHTML = `${esc(hz(f))}<small>${esc(T.freq)}. ${esc(T.duty)} ${Math.round(duty * 100)}%</small>`;
+  const cst = getComputedStyle(document.documentElement), ink = cst.getPropertyValue('--dot').trim(), hotC = cst.getPropertyValue('--hot').trim();
+  const w = cv.clientWidth, h = cv.clientHeight; if(!w || !h) return;
+  const dpr = Math.min(devicePixelRatio, 2), cell = 3; cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
+  const x = cv.getContext('2d'); x.scale(dpr, dpr);
+  const bay = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
+  const cycles = 4, per = w / cycles, top = 10, bot = h - 4;
+  let prev = null;
+  for(let px = 0; px < w; px += cell){
+    const ph = (px % per) / per, high = ph < duty;
+    if(prev !== null && prev !== high){ x.fillStyle = hotC; x.fillRect(px - 1, top, 2, bot - top); }
+    prev = high;
+    x.fillStyle = ink;
+    if(high){ for(let py = top; py < bot; py += cell){ const lv = 1 - (py - top) / (bot - top); const bx = (px / cell) & 3, by = (py / cell) & 3;
+      if((0.25 + 0.75 * lv) * 16 > bay[by * 4 + bx] || py < top + cell) x.fillRect(px, py, cell - 1, cell - 1); } }
+    else x.fillRect(px, bot - cell, cell - 1, cell - 1);
+  }
+}
+
+function printsHTML(id){
+  const h = hwById[id], t = L().projects[id];
+  return `<div class="prints">${h.prints.map((p, i) => `<figure class="print"><button type="button" aria-pressed="false" style="--ar:${p.ar}">
+    <span class="ink" style="--m:url('${p.src}-ink.png')"></span>${p.hot ? `<span class="hotl" style="--m:url('${p.src}-hot.png')"></span>` : ''}
+    <img src="${p.src}.jpg" alt="${esc(t.printAlt[i])}" loading="lazy"></button></figure>`).join('')}</div>`;
+}
+function caseHTML(id){
+  const t = L().projects[id], u = U();
+  return `<button class="close" id="close" type="button">${esc(u.close)}</button>
+  <h2 id="case-title">${esc(t.title)}</h2>
+  <p class="lede">${esc(t.result)}</p>
+  <p class="sum">${esc(t.summary)}</p>
+  ${t.blocks.map(b => b.tool
+    ? `<div class="blk tool" data-tool="${b.tool}"><h3>${esc(b.h)}</h3><p class="hint">${esc(b.hint)}</p><div class="tb">${TOOLS[b.tool].html()}</div></div>`
+    : b.prints ? `<div class="blk"><h3>${esc(b.h)}</h3><p class="hint">${esc(b.hint)}</p>${printsHTML(id)}</div>`
+    : `<div class="blk"><h3>${esc(b.h)}</h3><p>${esc(b.p)}</p></div>`).join('')}
+  <div class="blk"><h3>${esc(u.builtWith)}</h3><ul class="stack">${t.stack.map(s => `<li>${esc(s)}</li>`).join('')}</ul></div>`;
+}
+function fillCase(id){
+  caseCol.innerHTML = caseHTML(id);
+  $('#close').addEventListener('click', closeCase);
+  $$('#case-col .tool').forEach(el => TOOLS[el.dataset.tool].init(el));
+  $$('#case-col .print button').forEach(b => b.addEventListener('click', () => b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') !== 'true')));
+  st.onLabels && st.onLabels(L().projects[id].layers || []);
+}
+const ALL = { ...byId, ...hwById };
+function caseDefaults(id){
+  switch(id){
+    case 'blood': return { pat: 'loop', step: 0 };
+    case 'qkd': return { ph: newPhotons(), eve: false, t0: performance.now() };
+    case 'greenfin': return { h: 0.55, risk: false };
+    case 'atlas': return { p: 0, play: !REDUCE };
+    case 'h555': return { r1: 50, r2: 84, c: 67 };
+    default: return { chain: -1 };
+  }
+}
+function openCase(id, from){
+  if(!ALL[id]) return;
+  if(caseOpen !== id) st.cs = caseDefaults(id);
+  caseOpen = id; returnFocus = from || document.activeElement;
+  st.explodeT = 0; st.drag = 0;
+  st.mode = ALL[id].stage; st.stage = caseStage; st.caseId = id; st.dirty = true;
+  st.onCase && st.onCase(id);
+  fillCase(id);
+  caseEl.hidden = false; document.body.classList.add('case-open');
+  caseCol.scrollTop = 0;
+  requestAnimationFrame(drawTimer);
+  if(location.hash !== '#case-' + id) history.replaceState(null, '', '#case-' + id);
+  $('#close').focus({ preventScroll: true });
+}
+function closeCase(){
+  if(!caseOpen) return;
+  caseOpen = null; caseEl.hidden = true; document.body.classList.remove('case-open');
+  labelsEl.innerHTML = ''; if(st.cs) st.cs.play = false;
+  history.replaceState(null, '', location.pathname + location.search);
+  applySection(); track();
+  if(returnFocus && returnFocus.isConnected && returnFocus.focus) returnFocus.focus({ preventScroll: true });
+}
+caseCol.addEventListener('scroll', () => {
+  if(!caseOpen || st.mode !== 'c-stack') return;
+  const top = caseCol.scrollTop, v = Math.min(1, top / 380);
+  if(v > st.explodeT || top < 380){ st.explodeT = v; const ex = $('#explode'); if(ex) ex.value = Math.round(v * 100); }
+  st.dirty = true;
+}, { passive: true });
+addEventListener('keydown', e => {
+  if(!caseOpen) return;
+  if(e.key === 'Escape'){ closeCase(); return; }
+  if(e.key === 'Tab'){
+    const f = $$('#case-col button, #case-col input, #case-col [tabindex="0"]');
+    if(!f.length) return;
+    if(e.shiftKey && document.activeElement === f[0]){ e.preventDefault(); f[f.length - 1].focus(); }
+    else if(!e.shiftKey && document.activeElement === f[f.length - 1]){ e.preventDefault(); f[0].focus(); }
+  }
+});
+let dragging = null;
+caseStage.addEventListener('pointerdown', e => { dragging = { x: e.clientX, y: e.clientY, e: st.explodeT, r: st.drag }; });
+addEventListener('pointermove', e => {
+  if(!dragging) return;
+  const dx = e.clientX - dragging.x, dy = e.clientY - dragging.y;
+  if(st.mode === 'c-stack'){ st.explodeT = Math.max(0, Math.min(1, dragging.e + (dx - dy) / 320)); const ex = $('#explode'); if(ex) ex.value = Math.round(st.explodeT * 100); }
+  st.drag = dragging.r + dx / 260;
+  st.dirty = true;
+});
+addEventListener('pointerup', () => dragging = null);
+addEventListener('pointercancel', () => dragging = null);
+
+function fromHash(){
+  const m = location.hash.match(/^#case-([\w-]+)$/);
+  if(m && ALL[m[1]]) { if(caseOpen !== m[1]) openCase(m[1]); }
+  else if(caseOpen) closeCase();
+}
+addEventListener('hashchange', fromHash);
+let rsz; addEventListener('resize', () => { clearTimeout(rsz); rsz = setTimeout(() => { drawTimer(); st.dirty = true; st.onResize && st.onResize(); }, 150); });
+
+/* ---------- language switch ---------- */
+async function setLang(next){
+  if(next === LANG) return;
+  // keep the visitor where they are: remember the first visible section's offset
+  const anchor = sections.find(s => s.getBoundingClientRect().bottom > 80) || sections[0];
+  const before = anchor.getBoundingClientRect().top;
+  const focusedId = document.activeElement && document.activeElement.id;
+  LANG = next;
+  try { localStorage.setItem('lang', LANG); } catch {}
+  renderAll();
+  const after = anchor.getBoundingClientRect().top;
+  if(Math.abs(after - before) > 1) window.scrollBy({ top: after - before, behavior: 'instant' });
+  if(focusedId === 'lang') $('#lang').focus({ preventScroll: true });
+  track();
+  st.onLang && st.onLang();
+}
+$('#lang').addEventListener('click', () => setLang(LANG === 'en' ? 'ja' : 'en'));
+
+/* ================= THREE.JS SCENE ================= */
+async function init3D(){
+  if(!window.THREE) throw new Error('no three');
+  const canvas = $('#gl');
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: true, powerPreference: 'high-performance' });
+  const DPR = Math.min(devicePixelRatio || 1, COARSE ? 1.5 : 1.75);
+  renderer.setPixelRatio(DPR);
+  renderer.setClearColor(0x000000, 0);
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(35, 1, 0.1, 100);
+  camera.position.z = 12;
+  const VIS_H = 2 * 12 * Math.tan(THREE.MathUtils.degToRad(17.5));
+  const N = (COARSE || isMobile()) ? 5200 : 12000;
+
+  const loadFonts = () => Promise.race([Promise.all([
+    document.fonts.load('900 120px Anybody'),
+    LANG === 'ja' ? document.fonts.load('900 120px "Zen Kaku Gothic New"', 'シッド') : Promise.resolve()
+  ]), new Promise(r => setTimeout(r, 3000))]).catch(() => {});
+  await loadFonts();
+
+  const R = Math.random;
+  const ball = r => { let x, y, z; do { x = R()*2-1; y = R()*2-1; z = R()*2-1; } while(x*x+y*y+z*z > 1); return [x*r, y*r, z*r]; };
+  const snap = (v, g) => Math.round(v / g) * g;
+
+  /* sampling helpers: a shape is a list of parts {w: weight, f: () => [x,y,z]} */
+  function fromParts(parts, dy = 0){
+    const tot = parts.reduce((a, p) => a + p.w, 0), a = new Float32Array(N * 3);
+    for(let i = 0; i < N; i++){
+      let r = R() * tot, k = 0;
+      while(k < parts.length - 1 && r > parts[k].w){ r -= parts[k].w; k++; }
+      const p = parts[k].f(); a[i*3] = p[0]; a[i*3+1] = p[1] + dy; a[i*3+2] = p[2];
+    }
+    return a;
+  }
+  function box(x0, x1, y0, y1, z0, z1, wt = 1){
+    const dx = x1-x0, dy = y1-y0, dz = z1-z0, A = [dy*dz, dy*dz, dx*dz, dx*dz, dx*dy, dx*dy], At = A.reduce((a, b) => a + b, 0);
+    const El = [dx*4, dy*4, dz*4], Et = El[0] + El[1] + El[2];
+    const surf = { w: At * wt * 0.55, f: () => { let r = R() * At, k = 0; while(k < 5 && r > A[k]){ r -= A[k]; k++; } const u = R(), v = R();
+      return [[x0, y0+u*dy, z0+v*dz],[x1, y0+u*dy, z0+v*dz],[x0+u*dx, y0, z0+v*dz],[x0+u*dx, y1, z0+v*dz],[x0+u*dx, y0+v*dy, z0],[x0+u*dx, y0+v*dy, z1]][k]; } };
+    const edge = { w: At * wt * 0.45, f: () => { let r = R() * Et, k = r < El[0] ? 0 : r < El[0] + El[1] ? 1 : 2; const t = R(), a = R() < .5, b = R() < .5;
+      if(k === 0) return [x0 + t*dx, a ? y0 : y1, b ? z0 : z1];
+      if(k === 1) return [a ? x0 : x1, y0 + t*dy, b ? z0 : z1];
+      return [a ? x0 : x1, b ? y0 : y1, z0 + t*dz]; } };
+    return [surf, edge];
+  }
+  function wheel(cx, cy, cz, r, w){
+    const side = 2 * Math.PI * r * w, rim = Math.PI * r * r * 0.7;
+    return [
+      { w: side, f: () => { const t = R() * Math.PI * 2; return [cx + r*Math.cos(t), cy + r*Math.sin(t), cz + (R()-0.5)*w]; } },
+      { w: rim,  f: () => { const t = R() * Math.PI * 2, rr = r * (0.45 + 0.55 * Math.sqrt(R())); return [cx + rr*Math.cos(t), cy + rr*Math.sin(t), cz + (R() < .5 ? -w/2 : w/2)]; } }
+    ];
+  }
+  const seg = (a, b, j, wt) => ({ w: wt ?? Math.hypot(b[0]-a[0], b[1]-a[1], b[2]-a[2]), f: () => { const t = R(), q = ball(j); return [a[0]+(b[0]-a[0])*t+q[0], a[1]+(b[1]-a[1])*t+q[1], a[2]+(b[2]-a[2])*t+q[2]]; } });
+  const blob = (c, r, wt) => ({ w: wt, f: () => { const q = ball(r); return [c[0]+q[0], c[1]+q[1], c[2]+q[2]]; } });
+  const ring = (c, r, axis, j, wt) => ({ w: wt ?? 2*Math.PI*r, f: () => { const t = R()*Math.PI*2, q = ball(j); const u = r*Math.cos(t), v = r*Math.sin(t);
+    return axis === 'y' ? [c[0]+u+q[0], c[1]+q[1], c[2]+v+q[2]] : [c[0]+u+q[0], c[1]+v+q[1], c[2]+q[2]]; } });
+
+  /* --- the name: an even grid of dots, two layers deep --- */
+  let nameH = 0.2;
+  function makeName(){
+    const ja = LANG === 'ja', text = ja ? 'シッド' : S.name;
+    const W = 1600, H = 560, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+    const x = cv.getContext('2d', { willReadFrequently: true });
+    const portrait = innerWidth / innerHeight < 0.9;
+    const fam = ja ? '"Zen Kaku Gothic New", sans-serif' : 'Anybody, "Arial Black", sans-serif';
+    const fst = ja ? '' : (portrait ? 'semi-condensed ' : 'expanded ');
+    let fs = 400; x.font = `900 ${fst}${fs}px ${fam}`;
+    fs = Math.min(fs * (W * 0.94) / x.measureText(text).width, H * 0.8);
+    x.font = `900 ${fst}${fs}px ${fam}`;
+    x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(text, W / 2, H / 2);
+    const d = x.getImageData(0, 0, W, H).data, inside = (i, j) => d[(j * W + i) * 4 + 3] > 140;
+    let x0 = W, x1 = 0, y0 = H, y1 = 0, area = 0;
+    for(let j = 0; j < H; j += 2) for(let i = 0; i < W; i += 2) if(inside(i, j)){ area += 4; if(i < x0) x0 = i; if(i > x1) x1 = i; if(j < y0) y0 = j; if(j > y1) y1 = j; }
+    const LAYERS = 2, step = Math.max(1, Math.sqrt(area / (N / LAYERS)));
+    const cells = [];
+    for(let j = y0 + step / 2; j <= y1; j += step) for(let i = x0 + step / 2; i <= x1; i += step) if(inside(Math.round(i), Math.round(j))) cells.push(i, j);
+    const C = Math.max(1, cells.length / 2), Ly = Math.ceil(N / C);
+    const a = new Float32Array(N * 3), half = (x1 - x0) / 2 || 1, cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
+    nameH = (y1 - y0) / 2 / half; st.nameH = nameH; st.nameAt = Date.now();
+    for(let i = 0; i < N; i++){
+      const l = Math.floor(i / C), inLayer = i - l * C, M = Math.min(C, N - l * C);
+      const c = (l === Ly - 1 && M < C) ? Math.floor(inLayer * C / M) : inLayer;
+      a[i*3]   = (cells[c*2] - cx) / half;
+      a[i*3+1] = -(cells[c*2+1] - cy) / half;
+      a[i*3+2] = Ly > 1 ? (l / (Ly - 1) - 0.5) * 0.07 : 0;
+    }
+    return a;
+  }
+
+  /* --- project shapes --- */
+  function makeNetwork(){
+    const nodes = []; let guard = 0;
+    while(nodes.length < 34 && guard++ < 5000){ const p = ball(1); if(nodes.every(q => Math.hypot(p[0]-q[0], p[1]-q[1], p[2]-q[2]) > 0.3)) nodes.push(p); }
+    const parts = nodes.map(p => blob(p, 0.055, 0.6 / nodes.length));
+    nodes.forEach((p, i) => nodes.map((q, j) => [j, Math.hypot(p[0]-q[0], p[1]-q[1], p[2]-q[2])]).filter(e => e[0] !== i).sort((a, b) => a[1] - b[1]).slice(0, 3)
+      .forEach(([j]) => parts.push(seg(p, nodes[j], 0.012, 0.012 * Math.hypot(p[0]-nodes[j][0], p[1]-nodes[j][1], p[2]-nodes[j][2])))));
+    return fromParts(parts);
+  }
+  function makeFingerprint(){
+    const parts = [];
+    for(let k = 0; k < 15; k++){
+      const rx = 0.1 + k * 0.058, ry = rx * 1.35, open = k > 9 ? 0.9 : 0;
+      parts.push({ w: rx, f: () => { let t; do { t = R() * Math.PI * 2; } while(open && Math.sin(t) < -0.55 && Math.abs(Math.cos(t)) < open * 0.5);
+        const wob = 1 + 0.045 * Math.sin(5 * t + k * 0.9), x = rx * Math.cos(t) * wob, y = ry * Math.sin(t) * wob - 0.05, q = ball(0.012);
+        return [x + q[0], y + q[1], -0.22 * (x*x + y*y) + q[2]]; } });
+    }
+    return fromParts(parts);
+  }
+  function makeBars(){
+    const parts = [];
+    for(let i = 0; i < 6; i++) for(let j = 0; j < 4; j++){
+      const x = -0.9 + i * 0.36, z = -0.54 + j * 0.36, h = 0.25 + 0.55 * (i / 5) + 0.25 * Math.sin(i * 1.7 + j * 2.3) ** 2;
+      parts.push(...box(x - 0.12, x + 0.12, -0.7, -0.7 + h * 1.3, z - 0.12, z + 0.12));
+    }
+    parts.push(...box(-1.1, 1.1, -0.72, -0.7, -0.75, 0.75, 0.3));
+    return fromParts(parts, 0.1);
+  }
+  function makeTerrain(){
+    const hgt = (x, z) => 0.28 * (Math.sin(1.7 * x + 0.4) * Math.cos(1.3 * z) + 0.5 * Math.sin(3.1 * x + 2 * z));
+    const G = 13, parts = [];
+    for(let k = 0; k < G; k++){
+      const c = -1.1 + 2.2 * k / (G - 1);
+      parts.push({ w: 1, f: () => { const t = -1.1 + 2.2 * R(); return [c, hgt(c, t), t]; } });
+      parts.push({ w: 1, f: () => { const t = -1.1 + 2.2 * R(); return [t, hgt(t, c), c]; } });
+    }
+    parts.push({ w: 4, f: () => { const x = -1.1 + 2.2 * R(), z = -1.1 + 2.2 * R(); return [x, hgt(x, z), z]; } });
+    return fromParts(parts);
+  }
+
+  /* --- experience shapes --- */
+  function prism(prof, z0, z1, wt = 1){
+    // a 2D outline (x,y) extruded along z: crisp outlines, light side fill
+    const segs = prof.map((p, i) => [p, prof[(i + 1) % prof.length]]);
+    const per = segs.reduce((a, [p, q]) => a + Math.hypot(q[0]-p[0], q[1]-p[1]), 0), dz = z1 - z0;
+    let minx = 1e9, maxx = -1e9, miny = 1e9, maxy = -1e9;
+    prof.forEach(([x, y]) => { minx = Math.min(minx, x); maxx = Math.max(maxx, x); miny = Math.min(miny, y); maxy = Math.max(maxy, y); });
+    const inside = (x, y) => { let c = false; for(const [p, q] of segs) if((p[1] > y) !== (q[1] > y) && x < (q[0]-p[0]) * (y-p[1]) / (q[1]-p[1]) + p[0]) c = !c; return c; };
+    const onOutline = () => { let r = R() * per; for(const [p, q] of segs){ const l = Math.hypot(q[0]-p[0], q[1]-p[1]); if(r <= l){ const t = r / l; return [p[0]+(q[0]-p[0])*t, p[1]+(q[1]-p[1])*t]; } r -= l; } return prof[0]; };
+    return [
+      { w: per * 2 * wt, f: () => { const [x, y] = onOutline(); return [x, y, R() < .5 ? z0 : z1]; } },
+      { w: dz * prof.length * 0.6 * wt, f: () => { const [x, y] = prof[R() * prof.length | 0]; return [x, y, z0 + R() * dz]; } },
+      { w: per * 0.8 * wt, f: () => { const [x, y] = onOutline(); return [x, y, z0 + R() * dz]; } },
+      { w: per * 0.7 * wt, f: () => { let x, y; do { x = minx + R() * (maxx - minx); y = miny + R() * (maxy - miny); } while(!inside(x, y)); return [x, y, R() < .5 ? z0 : z1]; } }
+    ];
+  }
+  function makeTruck(){
+    const P = [];
+    // dump body: long flat top, floor rising to the tail, canopy reaching over the cab
+    P.push(...prism([[-1.28, 0.46], [0.5, 0.46], [0.5, -0.1], [-0.72, -0.2], [-1.28, 0.02]], -0.6, 0.6, 1.1));
+    P.push(...prism([[0.5, 0.46], [1.16, 0.44], [1.16, 0.38], [0.5, 0.36]], -0.6, 0.6, 0.6));
+    // front module with radiator grille, deck, railing and cab
+    P.push(...prism([[0.56, -0.02], [1.16, -0.02], [1.18, -0.44], [0.56, -0.44]], -0.46, 0.46, 0.8));
+    for(let k = 0; k < 6; k++){ const y = -0.08 - k * 0.06; P.push(seg([1.17, y, -0.36], [1.17, y, 0.36], 0.006, 0.07)); }
+    P.push(...box(0.5, 1.2, -0.03, 0.01, -0.6, 0.6, 0.35));
+    P.push(seg([0.55, 0.16, -0.6], [1.2, 0.16, -0.6], 0.006, 0.06), seg([1.2, 0.16, -0.6], [1.2, 0.16, 0.6], 0.006, 0.1));
+    P.push(...box(0.64, 0.98, 0.01, 0.32, 0.2, 0.56, 0.6));
+    // chassis and ladder
+    P.push(...box(-1.0, 0.95, -0.52, -0.34, -0.24, 0.24, 0.4));
+    P.push(seg([1.2, -0.62, -0.5], [1.1, 0.0, -0.5], 0.01, 0.05));
+    // tyres: front singles, rear duals, each a thick tread with a hub
+    const tyre = (cx, cz, w) => { const r = 0.42, cy = -0.58;
+      P.push({ w: 2.2 * r * w * 6, f: () => { const t = R() * Math.PI * 2; return [cx + r*Math.cos(t), cy + r*Math.sin(t), cz + (R()-0.5)*w]; } });
+      for(const side of [-1, 1]){
+        P.push(ring([cx, cy, cz + side * w / 2], r, 'z', 0.008, 0.7));
+        P.push(ring([cx, cy, cz + side * w / 2], r * 0.55, 'z', 0.008, 0.4));
+        P.push(blob([cx, cy, cz + side * w / 2], 0.08, 0.15));
+      }
+    };
+    for(const z of [-0.42, 0.42]){ tyre(0.78, z, 0.26); tyre(-0.62, z * 0.95, 0.38); }
+    return fromParts(P, 0.18);
+  }
+  function makeDrone(){
+    const P = [...box(-0.24, 0.24, -0.08, 0.08, -0.24, 0.24, 1.2)];
+    for(let k = 0; k < 4; k++){
+      const a = Math.PI / 4 + k * Math.PI / 2, ex = Math.cos(a) * 0.9, ez = Math.sin(a) * 0.9;
+      P.push(seg([0, 0, 0], [ex, 0.04, ez], 0.025, 0.35));
+      P.push(blob([ex, 0.08, ez], 0.06, 0.06));
+      P.push(ring([ex, 0.14, ez], 0.38, 'y', 0.012, 0.5));
+      P.push({ w: 0.2, f: () => { const t = R() * 0.38 * 2 - 0.38, b = a + Math.PI / 2; return [ex + Math.cos(b) * t, 0.14, ez + Math.sin(b) * t]; } });
+    }
+    for(const x of [-0.26, 0.26]){
+      P.push(seg([x * 0.6, -0.08, -0.15], [x, -0.36, -0.15], 0.01, 0.06));
+      P.push(seg([x * 0.6, -0.08, 0.15], [x, -0.36, 0.15], 0.01, 0.06));
+      P.push(seg([x, -0.36, -0.36], [x, -0.36, 0.36], 0.012, 0.15));
+    }
+    P.push(blob([0, -0.16, 0], 0.07, 0.04));
+    return fromParts(P, 0.05);
+  }
+  function makeDNA(){
+    const turns = 2.2, rad = 0.42, P = [];
+    const at = (t, s) => { const g = t * Math.PI * 2 * turns + s * Math.PI; return [rad * Math.cos(g), -1.15 + 2.3 * t, rad * Math.sin(g)]; };
+    for(const s of [0, 1]) P.push({ w: 3, f: () => { const p = at(R(), s), q = ball(0.035); return [p[0]+q[0], p[1]+q[1], p[2]+q[2]]; } });
+    const K = 24;
+    for(let k = 0; k < K; k++){ const t = (k + 0.5) / K; P.push(seg(at(t, 0), at(t, 1), 0.012, 0.11)); }
+    return fromParts(P);
+  }
+  function makeChip(){
+    const P = [...box(-0.7, 0.7, -0.07, 0.07, -0.7, 0.7, 1), ...box(-0.3, 0.3, 0.07, 0.11, -0.3, 0.3, 0.5)];
+    for(let k = 0; k < 8; k++){
+      const t = -0.6 + k * (1.2 / 7);
+      P.push(seg([0.7, 0, t], [0.95, -0.2, t], 0.012, 0.04), seg([-0.7, 0, t], [-0.95, -0.2, t], 0.012, 0.04));
+      P.push(seg([t, 0, 0.7], [t, -0.2, 0.95], 0.012, 0.04), seg([t, 0, -0.7], [t, -0.2, -0.95], 0.012, 0.04));
+    }
+    return fromParts(P);
+  }
+  function makeNeural(){
+    const sizes = [4, 6, 6, 3], layers = sizes.map((n, l) => Array.from({ length: n }, (_, i) => [-1.05 + l * 0.7, (i - (n - 1) / 2) * 0.32, 0]));
+    const P = [];
+    layers.flat().forEach(p => P.push(blob(p, 0.065, 0.5 / 19)));
+    for(let l = 0; l < layers.length - 1; l++) for(const a of layers[l]) for(const b of layers[l + 1]) P.push(seg(a, b, 0.006, 0.5 / 78));
+    return fromParts(P);
+  }
+
+  /* --- hardware: copper and pads traced from the KiCad layouts --- */
+  const BP = {};
+  for(const key in (window.BOARD_POINTS || {})){
+    const d = window.BOARD_POINTS[key], b = atob(d.p), n = b.length / 2, a = new Float32Array(n * 2);
+    for(let i = 0; i < n; i++){ a[i*2] = (b.charCodeAt(i*2) / 255 - 0.5) * 2 * d.w; a[i*2+1] = (b.charCodeAt(i*2+1) / 255 - 0.5) * 2 * d.h; }
+    BP[key] = { a, n: Math.max(1, n) };
+  }
+  // 2D parts on a board: u across, v down the image
+  const pts2 = (P, wt) => ({ w: wt, f: () => { if(!P) return [0, 0]; const c = R() * P.n | 0; return [P.a[c*2] + (R() - 0.5) * 0.006, P.a[c*2+1] + (R() - 0.5) * 0.006]; } });
+  const rect2 = (u0, v0, u1, v1, wt, fill = 0) => ({ w: wt, f: () => {
+    if(R() < fill){ const g = 0.04, nu = Math.max(1, Math.floor((u1 - u0) / g)), nv = Math.max(1, Math.floor((v1 - v0) / g));
+      return [u0 + ((R() * nu | 0) + 0.5) * (u1 - u0) / nu, v0 + ((R() * nv | 0) + 0.5) * (v1 - v0) / nv]; }
+    const du = u1 - u0, dv = v1 - v0; let r = R() * 2 * (du + dv);
+    if(r < du) return [u0 + r, v0]; r -= du;
+    if(r < dv) return [u1, v0 + r]; r -= dv;
+    if(r < du) return [u1 - r, v1]; r -= du;
+    return [u0, v1 - r]; } });
+  const ring2 = (cu, cv, r, wt) => ({ w: wt, f: () => { const t = R() * Math.PI * 2; return [cu + Math.cos(t) * r, cv + Math.sin(t) * r]; } });
+  const grid2 = (U, V, g, wt, skip) => ({ w: wt, f: () => { let u, v, k = 0; do { u = snap((R() * 2 - 1) * U, g); v = snap((R() * 2 - 1) * V, g); } while(skip && skip(u, v) && k++ < 50); return [u, v]; } });
+  const pick2 = parts => { const tot = parts.reduce((a, p) => a + p.w, 0); return () => { let r = R() * tot, k = 0; while(k < parts.length - 1 && r > parts[k].w){ r -= parts[k].w; k++; } return parts[k].f(); }; };
+  const F5 = (fx, fy) => [(fx - 0.5) * 2, (fy - 0.5) * 2 * 0.895], FS = (fx, fy) => [(fx - 0.5) * 2, (fy - 0.5) * 2 * 0.9452];
+  const rectF = (F, a, b, c, d, wt, fill) => { const [u0, v0] = F(a, b), [u1, v1] = F(c, d); return rect2(u0, v0, u1, v1, wt, fill); };
+  const ringF = (F, a, b, r, wt) => { const [u, v] = F(a, b); return ring2(u, v, r, wt); };
+
+  const BOARDS = {
+    h555: () => {
+      const cut = (u, v) => [[.37, .73, .53, .9], [.55, .73, .71, .9]].some(([a, b, c, d]) => { const [u0, v0] = F5(a, b), [u1, v1] = F5(c, d); return u > u0 && u < u1 && v > v0 && v < v1; });
+      const screws = w => [[-0.95, -0.87], [0.95, -0.87], [-0.95, 0.87], [0.95, 0.87]].map(([u, v]) => ring2(u, v, 0.045, w));
+      return { wts: [0.2, 0.27, 0.33, 0.2], layers: [
+        [rect2(-1.04, -0.96, 1.04, 0.96, 3), grid2(1.0, 0.92, 0.08, 3, cut), rectF(F5, .37, .73, .53, .9, 0.6), rectF(F5, .55, .73, .71, .9, 0.6), ...screws(0.3)],
+        [rectF(F5, 0, 0, 1, 1, 2), rectF(F5, .475, .29, .71, .62, 3, 0.6), ...[.5, .56, .62, .68].flatMap(x => [rectF(F5, x - .015, .2, x + .015, .29, .25, .5), rectF(F5, x - .015, .62, x + .015, .71, .25, .5)]),
+          rectF(F5, .06, .30, .32, .64, 2.2, 0.3), ringF(F5, .19, .47, 0.12, 0.6), rectF(F5, .47, .1, .56, .16, .4, .5), rectF(F5, .88, .15, .93, .33, .5, .5),
+          rectF(F5, .86, .47, .93, .58, .5, .5), rectF(F5, .15, .78, .31, .93, .8, .5), rectF(F5, .79, .78, .95, .93, .8, .5), rectF(F5, .41, .76, .49, .88, .6, .6), rectF(F5, .58, .76, .66, .88, .6, .6)],
+        [pts2(BP['h555-copper'], 10), rectF(F5, 0, 0, 1, 1, 1.4)],
+        [rect2(-1.08, -1, 1.08, 1, 3), rect2(-1.0, -0.92, 1.0, 0.92, 2.5), ...screws(0.4), ...[[-0.95, -0.87], [0.95, -0.87], [-0.95, 0.87], [0.95, 0.87]].map(([u, v]) => ring2(u, v, 0.08, 0.4)), grid2(0.98, 0.9, 0.12, 2)]
+      ] };
+    },
+    stm: () => ({ wts: [0.24, 0.2, 0.32, 0.24], layers: [
+      [rectF(FS, .007, .007, .99, .66, 2.5), rectF(FS, .116, .072, .877, .63, 6, 0.85), ...[[.062, .08], [.93, .08], [.062, .61], [.93, .61]].map(([a, b]) => ringF(FS, a, b, 0.035, 0.3)),
+        { w: 0.5, f: () => FS(.027, .2 + snap(R() * .31, .03)) }],
+      [pts2(BP['stm-pads'], 8), rectF(FS, 0, 0, 1, 1, 1.5)],
+      [pts2(BP['stm-front'], 10), rectF(FS, 0, 0, 1, 1, 1.5)],
+      [pts2(BP['stm-back'], 8), rectF(FS, 0, 0, 1, 1, 1.5)]
+    ] })
+  };
+  function makePcb(layers){
+    // layers: [{ parts, z }] drawn flat, facing the viewer
+    const fs = layers.map(l => pick2(l.parts)), a = new Float32Array(N * 3);
+    for(let i = 0; i < N; i++){ const k = i % layers.length, [u, v] = fs[k](); a[i*3] = u * 0.95; a[i*3+1] = -v * 0.95; a[i*3+2] = layers[k].z + (R() - 0.5) * 0.01; }
+    return a;
+  }
+  const makePcb555 = () => makePcb([{ parts: [pts2(BP['h555-copper'], 10), rectF(F5, 0, 0, 1, 1, 1.6)], z: 0 }]);
+  const makePcbStm = () => makePcb([{ parts: [pts2(BP['stm-front'], 10), pts2(BP['stm-pads'], 3), rectF(FS, 0, 0, 1, 1, 1.4)], z: 0.08 },
+                                    { parts: [pts2(BP['stm-back'], 10), rectF(FS, 0, 0, 1, 1, 1.4)], z: -0.08 }]);
+
+  /* --- skills: one drawing per group, sampled into an even grid of dots, two layers deep --- */
+  const ART = {
+    lang(x){                                    // braces around indented lines of code
+      x.font = '900 520px Anybody, "Arial Black", sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle';
+      x.fillText('{', 170, 410); x.fillText('}', 830, 410);
+      const bar = (a, y, w) => { x.beginPath(); x.roundRect(a, y, w, 46, 23); x.fill(); };
+      bar(300, 230, 300); bar(360, 320, 280); bar(360, 410, 190); bar(420, 500, 160); bar(300, 590, 220);
+    },
+    web(x){                                     // a browser window with a page inside
+      x.lineWidth = 30; x.beginPath(); x.roundRect(90, 130, 820, 560, 26); x.stroke();
+      x.fillRect(90, 130, 820, 100);
+      x.globalCompositeOperation = 'destination-out';
+      for(const c of [150, 205, 260]){ x.beginPath(); x.arc(c, 180, 18, 0, 7); x.fill(); }
+      x.beginPath(); x.roundRect(320, 160, 540, 40, 20); x.fill();
+      x.globalCompositeOperation = 'source-over';
+      x.fillRect(160, 290, 680, 70);
+      x.lineWidth = 22; x.strokeRect(171, 421, 278, 198);
+      x.fillRect(510, 420, 330, 36); x.fillRect(510, 490, 260, 36); x.fillRect(510, 560, 300, 36);
+    },
+    ai(x){                                      // a small neural network
+      const L = [[3, 180], [4, 400], [4, 620], [2, 840]], pos = L.map(([n, cx]) => Array.from({ length: n }, (_, k) => [cx, 400 + (k - (n - 1) / 2) * 150]));
+      x.lineWidth = 9;
+      for(let l = 0; l < pos.length - 1; l++) for(const a of pos[l]) for(const b of pos[l + 1]){ x.beginPath(); x.moveTo(...a); x.lineTo(...b); x.stroke(); }
+      for(const layer of pos) for(const [cx, cy] of layer){ x.beginPath(); x.arc(cx, cy, 44, 0, 7); x.fill(); }
+    },
+    cloud(x){                                   // a cloud with an upload arrow cut out of it
+      x.beginPath(); x.arc(300, 470, 120, 0, 7); x.arc(470, 360, 180, 0, 7); x.fill();
+      x.beginPath(); x.arc(680, 440, 150, 0, 7); x.fill(); x.fillRect(300, 440, 380, 150);
+      x.globalCompositeOperation = 'destination-out';
+      x.fillRect(468, 410, 74, 160);
+      x.beginPath(); x.moveTo(410, 420); x.lineTo(505, 300); x.lineTo(600, 420); x.closePath(); x.fill();
+      x.globalCompositeOperation = 'source-over';
+    },
+    data(x){                                    // a database: stacked discs
+      x.beginPath(); x.ellipse(500, 200, 300, 80, 0, 0, 7); x.fill();
+      x.fillRect(200, 200, 600, 420);
+      x.beginPath(); x.ellipse(500, 620, 300, 80, 0, 0, 7); x.fill();
+      x.globalCompositeOperation = 'destination-out'; x.lineWidth = 24;
+      for(const y of [200, 340, 480]){ x.beginPath(); x.ellipse(500, y, 300, 80, 0, 0.12, Math.PI - 0.12); x.stroke(); }
+      x.globalCompositeOperation = 'source-over';
+    },
+    spoken(x){                                  // a speech bubble saying あ
+      x.lineWidth = 30; x.beginPath(); x.roundRect(130, 120, 740, 460, 90); x.stroke();
+      x.beginPath(); x.moveTo(290, 560); x.lineTo(240, 710); x.lineTo(430, 570); x.closePath(); x.fill();
+      x.font = '900 300px "Zen Kaku Gothic New", sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle';
+      x.fillText('あ', 500, 360);
+    }
+  };
+  const artCache = new Map();
+  function makeArt(id){
+    if(artCache.has(id)) return artCache.get(id);
+    const W = 1000, H = 800, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+    const x = cv.getContext('2d', { willReadFrequently: true });
+    x.fillStyle = x.strokeStyle = '#000'; x.lineCap = 'round'; x.lineJoin = 'round';
+    (ART[id] || ART.lang)(x);
+    const d = x.getImageData(0, 0, W, H).data, inside = (i, j) => d[(j * W + i) * 4 + 3] > 140;
+    let x0 = W, x1 = 0, y0 = H, y1 = 0, area = 0;
+    for(let j = 0; j < H; j += 2) for(let i = 0; i < W; i += 2) if(inside(i, j)){ area += 4; if(i < x0) x0 = i; if(i > x1) x1 = i; if(j < y0) y0 = j; if(j > y1) y1 = j; }
+    const step = Math.max(1, Math.sqrt(area / (N / 2))), cells = [];
+    for(let j = y0 + step / 2; j <= y1; j += step) for(let i = x0 + step / 2; i <= x1; i += step) if(inside(Math.round(i), Math.round(j))) cells.push(i, j);
+    const C = Math.max(1, cells.length / 2), Ly = Math.ceil(N / C);
+    const a = new Float32Array(N * 3), half = Math.max((x1 - x0) / 2, (y1 - y0) / 2, 1), cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
+    for(let i = 0; i < N; i++){
+      const l = Math.floor(i / C), c = Math.floor((i - l * C) * C / Math.min(C, N - l * C)) % C;
+      a[i*3] = (cells[c*2] - cx) / half; a[i*3+1] = -(cells[c*2+1] - cy) / half;
+      a[i*3+2] = Ly > 1 ? (l / (Ly - 1) - 0.5) * 0.07 : 0;
+    }
+    const out = { a, w: (x1 - x0) / 2 / half, h: (y1 - y0) / 2 / half };
+    artCache.set(id, out);
+    return out;
+  }
+  await document.fonts.load('900 300px "Zen Kaku Gothic New"', 'あ').catch(() => {});
+  let word = makeArt(S.skills[Math.max(0, st.skillG)].id);
+  st.onSkill = id => { word = makeArt(id); SH.lattice = word.a; st.dirty = true; };
+
+  function makeSphere(){
+    const a = new Float32Array(N * 3);
+    for(let i = 0; i < N; i++){
+      if(R() < 0.18){ const t = R()*Math.PI*2, rr = 1.38 + R()*0.08; a[i*3] = Math.cos(t)*rr; a[i*3+1] = (R()-0.5)*0.02; a[i*3+2] = Math.sin(t)*rr; }
+      else { const b = ball(1), l = Math.hypot(...b) || 1, rr = 0.92 + R()*0.04; a[i*3] = b[0]/l*rr; a[i*3+1] = b[1]/l*rr; a[i*3+2] = b[2]/l*rr; }
+    }
+    return a;
+  }
+
+  /* --- publications: a star map. SG = group per particle: -1 sky, k node, 100+e edge --- */
+  const PUBS = S.publications;
+  const NODE_POS = [[-0.95, 0.4, 0], [-0.25, -0.45, 0.1], [0.5, 0.05, -0.05], [1.0, 0.55, 0.05]];
+  const nodes = PUBS.map((p, k) => ({ c: NODE_POS[k % NODE_POS.length], r: 0.09 + 0.04 * Math.sqrt(p.citations || 0) }));
+  const edges = [];
+  for(let a = 0; a < PUBS.length; a++) for(let b = a + 1; b < PUBS.length; b++) if(PUBS[a].topics.some(t => PUBS[b].topics.includes(t))) edges.push([a, b]);
+  const SG = new Int16Array(N), STB = new Float32Array(N * 3);
+  {
+    const nodeW = nodes.map(n => n.r * n.r), nodeT = nodeW.reduce((a, b) => a + b, 0);
+    const edgeW = edges.map(([a, b]) => Math.hypot(nodes[a].c[0]-nodes[b].c[0], nodes[a].c[1]-nodes[b].c[1])), edgeT = edgeW.reduce((a, b) => a + b, 0) || 1;
+    for(let i = 0; i < N; i++){
+      const r = R(); let p;
+      if(r < 0.2){ SG[i] = -1; const g = () => (R() + R() + R() - 1.5) / 1.5; p = [g() * 1.7, g() * 1.05, -0.3 - R() * 0.5]; }
+      else if(r < 0.72 || !edges.length){
+        let q = R() * nodeT, k = 0; while(k < nodes.length - 1 && q > nodeW[k]){ q -= nodeW[k]; k++; }
+        const n = nodes[k]; SG[i] = k;
+        if(R() < 0.28){ const L2 = n.r * 2.6 * Math.pow(R(), 1.6) * (R() < .5 ? -1 : 1); p = R() < .5 ? [n.c[0] + L2, n.c[1], n.c[2]] : [n.c[0], n.c[1] + L2, n.c[2]]; }
+        else { const b = ball(1), l = Math.hypot(...b) || 1, rr = n.r * Math.pow(R(), 0.8); p = [n.c[0] + b[0]/l*rr, n.c[1] + b[1]/l*rr, n.c[2] + b[2]/l*rr * 0.6]; }
+      } else {
+        let q = R() * edgeT, e = 0; while(e < edges.length - 1 && q > edgeW[e]){ q -= edgeW[e]; e++; }
+        const [a, b] = edges[e], A = nodes[a].c, B = nodes[b].c, t = snap(R(), 0.02), j = ball(0.008);
+        SG[i] = 100 + e; p = [A[0]+(B[0]-A[0])*t+j[0], A[1]+(B[1]-A[1])*t+j[1], A[2]+(B[2]-A[2])*t+j[2]];
+      }
+      STB[i*3] = p[0]; STB[i*3+1] = p[1]; STB[i*3+2] = p[2];
+    }
+  }
+  const STT = new Float32Array(N * 3);
+
+  const SH = {
+    name: makeName(), fingerprint: makeFingerprint(), network: makeNetwork(), bars: makeBars(), terrain: makeTerrain(),
+    truck: makeTruck(), drone: makeDrone(), dna: makeDNA(), chip: makeChip(), neural: makeNeural(),
+    lattice: word.a, sphere: makeSphere(), stars: STB, pcb555: makePcb555(), pcbstm: makePcbStm()
+  };
+  const META = {
+    name:        { rx: 0,    ry: 0,     spin: 0 },
+    fingerprint: { rx: 0.1,  ry: 0,     spin: 0,    osc: 0.4 },
+    network:     { rx: 0.25, ry: 0,     spin: 0.12 },
+    bars:        { rx: 0.45, ry: 0,     spin: 0.12 },
+    terrain:     { rx: 0.6,  ry: 0,     spin: 0.08 },
+    truck:       { rx: 0.22, ry: -0.62, spin: 0,    osc: 0.3,  k: 0.42 },
+    drone:       { rx: 0.42, ry: 0,     spin: 0.22 },
+    dna:         { rx: 0.15, ry: 0,     spin: 0.35, k: 0.36 },
+    chip:        { rx: 0.75, ry: 0.3,   spin: 0.1 },
+    neural:      { rx: 0.15, ry: -0.35, spin: 0,    osc: 0.35 },
+    lattice:     { rx: 0,    ry: 0,     spin: 0,    osc: 0.18 },
+    pcb555:      { rx: 0.5,  ry: 0,     spin: 0,    osc: 0.35, k: 0.42 },
+    pcbstm:      { rx: 0.6,  ry: -0.25, spin: 0,    osc: 0.35, k: 0.42 },
+    sphere:      { rx: 0.35, ry: 0,     spin: 0.07 },
+    stars:       { rx: 0,    ry: 0,     spin: 0,    osc: 0.06, k: 0.36 },
+    'c-fp':      { rx: 0.12, ry: 0,     osc: 0.25, cw: 0.3,  ch: 0.38 },
+    'c-bb84':    { rx: 0.2,  ry: -0.3,  osc: 0.15, cw: 0.3,  ch: 0.5 },
+    'c-fc':      { rx: 0.12, ry: -0.22, osc: 0.1,  cw: 0.33, ch: 0.4 },
+    'c-sv':      { rx: 0.62, ry: -0.5,  osc: 0.1,  cw: 0.3,  ch: 0.4 },
+    'c-stack':   { rx: 0.55, ry: -0.75, osc: 0.12, cw: 0.4,  ch: 0.26 }
+  };
+
+  /* ================= case-study scenes ================= */
+  const CT = new Float32Array(N * 3), CL = new Float32Array(N).fill(1), CB = new Float32Array(N);
+  const gauss = () => { let s = 0; for(let k = 0; k < 4; k++) s += R(); return (s - 2) / 0.58; };
+
+  /* fingerprint: three ridge patterns, their flow fields, the models and the vote */
+  const FPF = {
+    whorl: [(x, y) => Math.hypot(x * 1.05, (y + 0.05) / 1.3), 13],
+    loop:  [(x, y) => { const X = x - 0.06 + 0.2 * (y - 0.15); return y > 0.15 ? Math.hypot(X, (y - 0.15) * 1.05) : Math.abs(X) + 0.06 * (0.15 - y) ** 2; }, 12],
+    arch:  [(x, y) => y * 0.95 - 0.34 * Math.exp(-x * x / 0.16) + 0.04 * x, 11]
+  };
+  const inPad = (x, y) => x * x / 0.5184 + y * y < 1, dish = (x, y) => -0.2 * (x * x + y * y);
+  const FP = {};
+  function fpBuild(){
+    if(FP.loop) return;
+    for(const pat in FPF){
+      const [f, fr] = FPF[pat], ridge = new Float32Array(N * 3), flow = new Float32Array(N * 3);
+      for(let i = 0; i < N; i++){
+        let x = 0, y = 0;
+        for(let k = 0; k < 400; k++){ x = (R() * 2 - 1) * 0.72; y = R() * 2 - 1; if(!inPad(x, y)) continue; const s = f(x, y) * fr; if(Math.abs(s - Math.round(s)) < 0.085) break; }
+        ridge[i*3] = x; ridge[i*3+1] = y; ridge[i*3+2] = dish(x, y);
+      }
+      const cells = [];
+      for(let y = -0.96; y <= 0.96; y += 0.12) for(let x = -0.7; x <= 0.7; x += 0.12) if(inPad(x, y)){
+        const h = 0.01, gx = f(x + h, y) - f(x - h, y), gy = f(x, y + h) - f(x, y - h), l = Math.hypot(gx, gy) || 1;
+        cells.push([x, y, -gy / l, gx / l]);
+      }
+      for(let i = 0; i < N; i++){
+        const [cx, cy, tx, ty] = cells[i % cells.length], s = (R() - 0.5) * 0.095, q = (R() - 0.5) * 0.008;
+        const x = cx + tx * s - ty * q, y = cy + ty * s + tx * q;
+        flow[i*3] = x; flow[i*3+1] = y; flow[i*3+2] = dish(x, y);
+      }
+      FP[pat] = { ridge, flow };
+    }
+    FP.models = new Float32Array(N * 3); FP.drop = new Float32Array(N * 3);
+    for(let i = 0; i < N; i++){
+      const m = i % 5, cx = -0.92 + m * 0.46, cy = 0.05 * Math.cos((m - 2) * 0.9), ring = 1 + (R() * 3 | 0), t = R() * Math.PI * 2, r = ring * 0.058;
+      FP.models[i*3] = cx + Math.cos(t) * r; FP.models[i*3+1] = cy + Math.sin(t) * r * 1.3; FP.models[i*3+2] = (R() - 0.5) * 0.02;
+      // a drop: round base, tapering to a tip
+      const y = -0.8 + R() * 1.7, rr = y < -0.2 ? Math.sqrt(Math.max(0, 0.36 - (y + 0.2) ** 2)) : 0.6 * Math.pow((0.9 - y) / 1.1, 1.35), ph = R() * Math.PI * 2, inner = R() < 0.12 ? R() : 1;
+      FP.drop[i*3] = Math.cos(ph) * rr * inner; FP.drop[i*3+1] = y; FP.drop[i*3+2] = Math.sin(ph) * rr * inner;
+    }
+  }
+
+  /* BB84: Alice, Bob, the channel, Eve and twelve photons */
+  const QG = new Int8Array(N), QU = new Float32Array(N), QV = new Float32Array(N), QW = new Float32Array(N);
+  for(let i = 0; i < N; i++){
+    const r = R();
+    QG[i] = r < 0.09 ? 0 : r < 0.18 ? 1 : r < 0.25 ? 2 : r < 0.3 ? 3 : 4 + (i % 12);
+    QU[i] = R(); QV[i] = R(); QW[i] = (R() - 0.5);
+    if(QG[i] === 2 || QG[i] === 3){ let u = R(); while((u * 22) % 1 > 0.5) u = R(); QV[i] = u; }
+  }
+
+  /* forecast: fixed history bars; the cone follows the horizon */
+  const FG = new Int8Array(N), FU = new Float32Array(N), FV = new Float32Array(N), FW = new Float32Array(N);
+  const hist = x => 0.28 * (x + 1.25) * 0.55 + 0.1 * Math.sin(4 * x) + 0.05 * Math.sin(9.3 * x + 1) - 0.35;
+  const fcSlope = (hist(0) - hist(-0.3)) / 0.3, yc = x => hist(0) + fcSlope * x;
+  for(let i = 0; i < N; i++){
+    const g = i % 20; FG[i] = g < 9 ? 0 : g < 11 ? 1 : g < 12 ? 2 : 3;
+    FU[i] = R(); FV[i] = Math.max(-2.2, Math.min(2.2, gauss())); FW[i] = R() - 0.5;
+  }
+
+  /* survey: terrain wireframe, drone, trail and GPS marks */
+  const SVG = new Int8Array(N), SVX = new Float32Array(N), SVZ = new Float32Array(N), SVM = new Int8Array(N);
+  const hgt = (x, z) => 0.28 * (Math.sin(1.7 * x + 0.4) * Math.cos(1.3 * z) + 0.5 * Math.sin(3.1 * x + 2 * z));
+  for(let i = 0; i < N; i++){
+    const r = R();
+    if(r < 0.8){ SVG[i] = 0; if(R() < 0.5){ SVX[i] = -1.1 + 2.2 * R(); SVZ[i] = snap(-1.1 + 2.2 * R(), 2.2 / 18); } else { SVX[i] = snap(-1.1 + 2.2 * R(), 2.2 / 18); SVZ[i] = -1.1 + 2.2 * R(); } }
+    else if(r < 0.89){ SVG[i] = 1; }
+    else if(r < 0.94){ SVG[i] = 2; SVX[i] = R(); }
+    else { SVG[i] = 3; SVM[i] = i % 24; SVX[i] = R(); }
+  }
+  const laneZ = j => -1.1 + (j + 0.5) * 2.2 / 6;
+  const pathAt = p => { const q = Math.min(5.9999, Math.max(0, p * 6)), j = Math.floor(q), f = q - j; return [j % 2 ? 1.1 - 2.2 * f : -1.1 + 2.2 * f, laneZ(j), j]; };
+
+  /* hardware: exploded layers */
+  const SLI = new Uint8Array(N), SX = new Float32Array(N), SZ = new Float32Array(N);
+  let stackL = 4, stackExt = [];
+  function buildStack(id){
+    const B = BOARDS[id] ? BOARDS[id]() : BOARDS.h555(), L = B.layers.length, fs = B.layers.map(pick2);
+    const cum = []; B.wts.reduce((a, w, k) => (cum[k] = a + w), 0);
+    stackL = L; stackExt = Array.from({ length: L }, () => [0, 0]);
+    for(let i = 0; i < N; i++){
+      const q = (i + 0.5) / N * cum[L - 1]; let k = 0; while(k < L - 1 && q > cum[k]) k++;
+      const [u, v] = fs[k](); SLI[i] = k; SX[i] = u * 0.88; SZ[i] = v * 0.88;
+      stackExt[k][0] = Math.max(stackExt[k][0], Math.abs(SX[i])); stackExt[k][1] = Math.max(stackExt[k][1], Math.abs(SZ[i]));
+    }
+  }
+  const gapFor = e => 0.08 + e * 0.42;
+  let labelEls = [];
+  function setLabels(names){
+    labelsEl.innerHTML = names.map(s => `<div class="lbl">${esc(s)}</div>`).join('');
+    labelEls = [...labelsEl.children];
+  }
+  st.onCase = id => { if(ALL[id].stage === 'c-stack') buildStack(id); if(ALL[id].stage === 'c-fp') fpBuild(); };
+  st.onLabels = setLabels;
+  if(caseOpen){ st.onCase(caseOpen); setLabels(L().projects[caseOpen].layers || []); }
+
+  let svSync = 0;
+  function caseTargets(mode, dt, now){
+    const cs = st.cs || {};
+    CB.fill(0); CL.fill(1);
+    if(mode === 'c-fp'){
+      fpBuild();
+      const P = FP[cs.pat] || FP.loop, src = [P.ridge, P.flow, FP.models, FP.drop][cs.step | 0];
+      CT.set(src);
+      if((cs.step | 0) === 3) CB.fill(0.55);
+    } else if(mode === 'c-bb84'){
+      const ph = cs.ph || [], tsec = ((now - (cs.t0 || 0)) / 1000);
+      for(let i = 0; i < N; i++){
+        const g = QG[i], ix = i * 3; let x, y, z = 0;
+        if(g === 0 || g === 1){ const c = g ? 1.15 : -1.15, t = QU[i] * Math.PI * 2, rr = QV[i] < 0.75 ? 0.26 : 0.07 * Math.sqrt(QW[i] + 0.5); x = c + Math.cos(t) * rr; y = Math.sin(t) * rr; z = QW[i] * 0.02; }
+        else if(g === 2 || (g === 3 && !cs.eve)){ x = -0.88 + 1.76 * QV[i]; y = 0; z = 0; if(g === 3) CL[i] = 0.2; }
+        else if(g === 3){ const t = QU[i] * Math.PI * 2; x = Math.cos(t) * 0.16; y = Math.sin(t) * 0.16; CB[i] = 0.5; }
+        else {
+          const k = g - 4, p = ph[k]; if(!p){ x = 0; y = 0; CL[i] = 0; }
+          else {
+            const u = REDUCE ? (k + 0.5) / 12 : (tsec * 0.085 + k / 12) % 1, px = -0.88 + 1.76 * u, after = cs.eve && px > 0;
+            const basis = after ? p.eb : p.ab, bit = after ? p.ev : p.a, ang = (basis === '+' ? (bit ? 90 : 0) : (bit ? 135 : 45)) * Math.PI / 180;
+            const s = (QU[i] - 0.5) * 0.12; x = px + Math.cos(ang) * s; y = Math.sin(ang) * s + QW[i] * 0.008; z = (QV[i] - 0.5) * 0.01;
+            if(p.err && px > 0 && cs.eve) CB[i] = 0.7;
+            if(!p.kept && u > 0.86) CL[i] = 0.25;
+          }
+        }
+        CT[ix] = x; CT[ix+1] = y; CT[ix+2] = z;
+      }
+    } else if(mode === 'c-fc'){
+      const H = cs.h || 0.55;
+      for(let i = 0; i < N; i++){
+        const g = FG[i], ix = i * 3; let x, y, z = 0;
+        if(g === 0){ const b = i % 26, bx = -1.25 + (b + 0.5) * 1.25 / 26; x = bx + (FW[i]) * 0.03; y = -0.72 + FU[i] * (hist(bx) + 0.72); z = FV[i] * 0.02; }
+        else if(g === 1){ x = snap(FU[i], 0.015) * 1.25 * H; y = yc(x); z = 0; }
+        else if(g === 2){ x = -1.25 + 2.5 * FU[i]; y = -0.74; z = 0; CL[i] = 0.5; }
+        else { x = FU[i] * 1.25 * H; const w = 0.04 + 0.42 * Math.pow(x / 1.25, 1.1); y = yc(x) + FV[i] * w * 0.45; z = FW[i] * 0.12 * w;
+          if(cs.risk && y < yc(x) - 0.28 * w) CB[i] = 0.6; }
+        CT[ix] = x; CT[ix+1] = y; CT[ix+2] = z;
+      }
+    } else if(mode === 'c-sv'){
+      if(cs.play && !REDUCE){ cs.p = Math.min(1, cs.p + dt / 16); if(cs.p >= 1) cs.play = false; if(now - svSync > 120 || !cs.play){ svSync = now; syncSurvey(); } }
+      const p = cs.p || 0, [dx, dz, cur] = pathAt(p), done = p >= 0.9999, D = SH.drone;
+      for(let i = 0; i < N; i++){
+        const g = SVG[i], ix = i * 3; let x, y, z;
+        if(g === 0){
+          x = SVX[i]; z = SVZ[i];
+          const j = Math.min(5, Math.floor((z + 1.1) / 2.2 * 6)), mapped = done || j < cur || (j === cur && (j % 2 ? x > dx : x < dx));
+          if(mapped) y = hgt(x, z); else { y = -0.3; CL[i] = 0.2; }
+        } else if(g === 1){ x = dx + D[ix] * 0.24; y = 0.62 + D[ix+1] * 0.24; z = dz + D[ix+2] * 0.24; }
+        else if(g === 2){ const q = pathAt(SVX[i] * p); x = q[0]; y = 0.62; z = q[1]; CL[i] = 0.35; }
+        else {
+          const m = SVM[i], j = m >> 2, f = ((m & 3) + 0.5) / 4, mx = j % 2 ? 1.1 - 2.2 * f : -1.1 + 2.2 * f, mz = laneZ(j);
+          if(p >= (j + f) / 6){ const h = hgt(mx, mz); x = mx + (R() - 0.5) * 0.004; z = mz; y = h + SVX[i] * 0.16; CB[i] = 0.7; }
+          else { x = dx; y = 0.62; z = dz; CL[i] = 0; }
+        }
+        CT[ix] = x; CT[ix+1] = y; CT[ix+2] = z;
+      }
+    } else if(mode === 'c-stack'){
+      const g = gapFor(explode), L = stackL;
+      for(let i = 0; i < N; i++){ CT[i*3] = SX[i]; CT[i*3+1] = ((L - 1) / 2 - SLI[i]) * g; CT[i*3+2] = SZ[i]; }
+    }
+    return CT;
+  }
+
+  /* geometry */
+  const pos = new Float32Array(N * 3), vel = new Float32Array(N * 3), heat = new Float32Array(N), hh = new Float32Array(N), fly = new Float32Array(N), lit = new Float32Array(N).fill(1), rnd = new Float32Array(N), kk = new Float32Array(N);
+  for(let i = 0; i < N; i++){
+    const b = ball(1), l = Math.hypot(...b) || 1, rr = 2.5 + R() * 3;
+    pos[i*3] = b[0]/l*rr; pos[i*3+1] = b[1]/l*rr; pos[i*3+2] = b[2]/l*rr;
+    rnd[i] = R(); kk[i] = 0.028 + R() * 0.05;
+  }
+  if(REDUCE) pos.set(SH.name);
+  const geo = new THREE.BufferGeometry();
+  const dyn = (arr, n) => { const a = new THREE.BufferAttribute(arr, n); a.setUsage(THREE.DynamicDrawUsage); return a; };
+  const posAttr = dyn(pos, 3), heatAttr = dyn(heat, 1), litAttr = dyn(lit, 1), flyAttr = dyn(fly, 1);
+  geo.setAttribute('aFly', flyAttr);
+  geo.setAttribute('position', posAttr);
+  geo.setAttribute('aHeat', heatAttr);
+  geo.setAttribute('aLit', litAttr);
+  geo.setAttribute('aRand', new THREE.BufferAttribute(rnd, 1));
+  geo.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 20);
+
+  const mat = new THREE.ShaderMaterial({
+    uniforms: {
+      uInk: { value: new THREE.Color() }, uHot: { value: new THREE.Color() },
+      uSize: { value: COARSE ? 2.1 : 3.0 }, uDpr: { value: DPR }, uDensity: { value: 1 }, uRA: { value: 1 }
+    },
+    vertexShader: `
+      attribute float aRand; attribute float aHeat; attribute float aLit; attribute float aFly;
+      uniform float uSize, uDpr, uDensity, uRA;
+      varying float vB; varying float vHeat;
+      void main(){
+        vec4 mv = modelViewMatrix * vec4(position, 1.0);
+        gl_Position = projectionMatrix * mv;
+        gl_PointSize = uSize * uDpr * (12.0 / -mv.z) * (1.0 + aHeat * 0.5);
+        float depth = clamp((-mv.z - 10.5) / 3.0, 0.0, 1.0);
+        vB = (0.75 + (1.0 - uRA) * 0.14 + (aRand - 0.5) * 0.5 * uRA - depth * 0.45) * uDensity * aLit * (1.0 - 0.88 * aFly) + aHeat * 0.8;
+        vHeat = aHeat;
+      }`,
+    fragmentShader: `
+      precision highp float;
+      uniform vec3 uInk, uHot; uniform float uDpr;
+      varying float vB; varying float vHeat;
+      float b2(vec2 a){ a = mod(floor(a), 2.0); return fract(dot(a, vec2(0.5, a.y * 0.75))); }   // mod first: exact on every GPU
+      float b4(vec2 a){ return b2(0.5 * a) * 0.25 + b2(a); }
+      float b8(vec2 a){ return b4(0.5 * a) * 0.25 + b2(a); }
+      void main(){
+        float t = b8(gl_FragCoord.xy / uDpr);
+        if(vB <= t) discard;
+        gl_FragColor = vec4(mix(uInk, uHot, step(0.3, vHeat)), 1.0);
+      }`,
+    depthTest: true, depthWrite: true
+  });
+  const pts = new THREE.Points(geo, mat);
+  pts.frustumCulled = false;
+  const group = new THREE.Group(); group.add(pts); scene.add(group);
+
+  /* theme colours from CSS */
+  const probe = document.createElement('i'); probe.style.cssText = 'position:absolute;width:0;height:0;visibility:hidden'; document.body.append(probe);
+  function readColors(){
+    probe.style.color = 'var(--dot)'; mat.uniforms.uInk.value.setStyle(getComputedStyle(probe).color);
+    probe.style.color = 'var(--hot)'; mat.uniforms.uHot.value.setStyle(getComputedStyle(probe).color);
+    st.dirty = true; drawTimer();
+  }
+  readColors();
+  new MutationObserver(readColors).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'class', 'style'] });
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', readColors);
+
+  /* size */
+  let vw = 0, vh = 0, wasPortrait = innerWidth / innerHeight < 0.9;
+  function size(){
+    vw = innerWidth; vh = innerHeight;
+    renderer.setSize(vw, vh, false);
+    camera.aspect = vw / vh; camera.updateProjectionMatrix();
+    const p = vw / vh < 0.9;
+    if(p !== wasPortrait){ wasPortrait = p; SH.name = makeName(); }
+    st.dirty = true;
+  }
+  size();
+  st.onResize = size;
+  st.onLang = async () => { await loadFonts(); SH.name = makeName(); st.dirty = true; };
+
+  /* pointer → explosion */
+  const ptr = { x: -1e4, y: -1e4, energy: 0, burst: 0, in: false };
+  const hero = $('.hero');
+  addEventListener('pointermove', e => {
+    if(ptr.x > -1e3){ const d = Math.hypot(e.clientX - ptr.x, e.clientY - ptr.y); ptr.energy = Math.min(1.6, ptr.energy + d / 40); }
+    ptr.x = e.clientX; ptr.y = e.clientY; ptr.in = true;
+  }, { passive: true });
+  hero.addEventListener('pointerdown', e => { ptr.x = e.clientX; ptr.y = e.clientY; ptr.burst = 1; });
+  document.addEventListener('pointerleave', () => { ptr.in = false; });
+
+  const ray = new THREE.Raycaster(), ndc = new THREE.Vector2(), plane = new THREE.Plane(new THREE.Vector3(0, 0, 1), 0), hit = new THREE.Vector3(), v3 = new THREE.Vector3();
+  const hotEl = $('#hot');
+
+  let gx = 0, gy = 0, gs = 0.001, rx = 0, ry = 0, dens = 1, ra = 1, explode = 0, t = 0;
+
+  /* When the shape changes, hand each target spot to a nearby particle, so nothing has to cross
+     the whole shape: both point sets are ordered along a Z-order curve and matched rank to rank. */
+  let prevT = null, prevStage = null, prevMode = '', ptx = 0, pty = 0;
+  const keyP = new Float64Array(N), keyT = new Float64Array(N), tmp = new Float32Array(N * 3), tmp1 = new Float32Array(N);
+  const spread = v => { v &= 0x3ff; v = (v | (v << 8)) & 0x00ff00ff; v = (v | (v << 4)) & 0x0f0f0f0f; v = (v | (v << 2)) & 0x33333333; return (v | (v << 1)) & 0x55555555; };
+  function zkeys(A, out){
+    let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
+    for(let i = 0; i < N; i++){ const x = A[i*3], y = A[i*3+1]; if(x < x0) x0 = x; if(x > x1) x1 = x; if(y < y0) y0 = y; if(y > y1) y1 = y; }
+    const sx = 1023 / Math.max(1e-6, x1 - x0), sy = 1023 / Math.max(1e-6, y1 - y0);
+    for(let i = 0; i < N; i++) out[i] = spread(Math.round((A[i*3] - x0) * sx)) | (spread(Math.round((A[i*3+1] - y0) * sy)) << 1);
+  }
+  const byKey = k => { const o = Array.from({ length: N }, (_, i) => i); o.sort((a, b) => k[a] - k[b]); return o; };
+  function rematch(T){
+    zkeys(pos, keyP); zkeys(T, keyT);
+    const oP = byKey(keyP), oT = byKey(keyT);
+    for(const A of [pos, vel]){ tmp.set(A); for(let r = 0; r < N; r++){ const d = oT[r] * 3, s = oP[r] * 3; A[d] = tmp[s]; A[d+1] = tmp[s+1]; A[d+2] = tmp[s+2]; } }
+    for(const A of [heat, hh, fly, lit]){ tmp1.set(A); for(let r = 0; r < N; r++) A[oT[r]] = tmp1[oP[r]]; }
+  }
+  const fwd = new Float32Array(PUBS.length);
+  const angDiff = (a, b) => { let d = (a - b) % (Math.PI * 2); if(d > Math.PI) d -= Math.PI * 2; if(d < -Math.PI) d += Math.PI * 2; return d; };
+
+  function update(dt, now){
+    t += dt;
+    const mode = st.mode, meta = META[mode] || META.sphere, isCase = mode.startsWith('c-');
+    const r = st.stage.getBoundingClientRect();
+    const wpp = VIS_H / vh;
+    let cxp = r.left + r.width / 2, cyp = r.top + r.height / 2, bw = r.width, bh = r.height;
+    if(section === 'work' && !isCase){
+      // keep the shape above the panel's text block
+      const body = st.stage.querySelector && st.stage.querySelector('.p-body'), ph = body ? body.offsetHeight : r.height * 0.3;
+      const free = Math.max(r.height * 0.3, r.height - ph - 8);
+      cyp = r.top + free / 2; bh = free * 0.92;
+    }
+    if(isCase && isMobile()){ cxp = r.left + r.width * (mode === 'c-stack' ? 0.36 : 0.5); cyp = r.top + r.height * 0.56; bw = r.width * (mode === 'c-stack' ? 0.7 : 0.94); bh = r.height * 0.85; }
+    if((section === 'exp' || section === 'hw') && !isCase && !(st.stage.classList.contains('spot'))){ bh -= 30; cyp -= 15; }
+    if(mode === 'name') cyp += bh * (LANG === 'ja' ? 0.035 : 0.075);   // leave room under the mine strip
+    if(!isCase && mode !== 'name' && section !== 'work') cyp = Math.min(vh * 0.8, Math.max(vh * 0.2, cyp));
+    const tx = (cxp - vw / 2) * wpp, ty = -(cyp - vh / 2) * wpp;
+    let ts;
+    if(mode === 'name') ts = Math.min(bw * wpp * (LANG === 'ja' ? 0.34 : 0.47), bh * wpp * (LANG === 'ja' ? 0.34 : 0.42) / nameH);
+    else if(mode === 'lattice') ts = Math.min(bw * wpp * 0.4 / Math.max(word.w, 0.01), bh * wpp * 0.34 / Math.max(word.h, 0.05));
+    else if(isCase) ts = Math.min(bw * meta.cw, bh * meta.ch) * wpp;
+    else ts = Math.min(bw, bh) * wpp * (meta.k || 0.4);
+    ts = Math.max(ts, 0.01);
+    const a = REDUCE ? 1 : 1 - Math.exp(-dt * 5);
+    // same stage as last frame: follow it exactly (scrolling, panels resizing); ease only when the stage changes
+    if(st.stage === prevStage && mode === prevMode){ gx += tx - ptx; gy += ty - pty; }
+    prevStage = st.stage; prevMode = mode; ptx = tx; pty = ty;
+    gx += (tx - gx) * a; gy += (ty - gy) * a; gs += (ts - gs) * a;
+    ra += ((mode === 'name' ? 0.12 : 1) - ra) * a;
+    explode += (st.explodeT - explode) * (REDUCE ? 1 : 1 - Math.exp(-dt * 8));
+
+    const parX = ptr.in ? (ptr.x / vw - 0.5) : 0, parY = ptr.in ? (ptr.y / vh - 0.5) : 0;
+    const tRx = meta.rx + (mode === 'name' ? parY * 0.18 : 0);
+    if(meta.spin && !REDUCE) ry += meta.spin * dt;
+    else {
+      const tRy = meta.ry + (mode === 'name' ? parX * 0.3 : 0) + (isCase ? st.drag : 0) + (meta.osc && !REDUCE ? Math.sin(t * 0.5) * meta.osc : 0);
+      ry += angDiff(tRy, ry) * a;
+    }
+    rx += (tRx - rx) * a;
+    group.position.set(gx, gy, 0); group.scale.setScalar(gs); group.rotation.set(rx, ry, 0);
+    group.updateMatrixWorld();
+    mat.uniforms.uDensity.value = dens;
+    mat.uniforms.uRA.value = ra;
+
+    /* targets */
+    let T = SH[mode] || SH.sphere;
+    if(isCase) T = caseTargets(mode, dt, now);
+    const stars = mode === 'stars';
+    if(stars){
+      for(let k = 0; k < fwd.length; k++) fwd[k] += ((k === st.pub ? 0.55 : 0) - fwd[k]) * a;
+      for(let i = 0; i < N; i++){ const g = SG[i]; STT[i*3] = STB[i*3]; STT[i*3+1] = STB[i*3+1]; STT[i*3+2] = STB[i*3+2] + (g >= 0 && g < 100 ? fwd[g] : 0); }
+      T = STT;
+    }
+    if(T !== prevT){ if(prevT && !REDUCE) rematch(T); prevT = T; }
+    const match = k => st.filter === 'all' || PUBS[k].topics.includes(st.filter);
+
+    /* cursor in local space */
+    let cx = 0, cy = 0, force = 0, rad = 0.3;
+    const heroVis = hero.getBoundingClientRect().bottom > 0;
+    if(mode === 'name' && heroVis && !REDUCE && (ptr.energy > 0.02 || ptr.burst)){
+      ndc.set(ptr.x / vw * 2 - 1, -(ptr.y / vh) * 2 + 1);
+      ray.setFromCamera(ndc, camera);
+      if(ray.ray.intersectPlane(plane, hit)){ group.worldToLocal(hit); cx = hit.x; cy = hit.y;
+        force = Math.min(1.6, ptr.energy) * 0.05;
+        if(ptr.burst){ force = 0.3; rad = 0.6; ptr.burst = 0; } }
+    }
+    ptr.energy *= Math.exp(-dt * 6);
+    const fs = Math.min(3, dt * 60), R2 = rad * rad, damp = Math.pow(0.86, fs), cool = Math.pow(0.9, fs);
+    const la = REDUCE ? 1 : 1 - Math.exp(-dt * 6);
+
+    for(let i = 0; i < N; i++){
+      /* brightness per particle: filters, highlights and case scenes */
+      let lt = 1, boost = 0;
+      if(stars){
+        const g = SG[i];
+        if(g < 0) lt = 0.38;
+        else if(g < 100){ lt = match(g) ? 1 : 0.16; if(g === st.pub) boost = 0.7; }
+        else { const [ea, eb] = edges[g - 100]; lt = match(ea) && match(eb) ? 0.85 : 0.1; }
+      } else if(isCase){ lt = CL[i]; boost = CB[i]; }
+      lit[i] += (lt - lit[i]) * la;
+      const ix = i * 3, iy = ix + 1, iz = ix + 2;
+      if(REDUCE){ pos[ix] = T[ix]; pos[iy] = T[iy]; pos[iz] = T[iz]; heat[i] = boost; fly[i] = 0; continue; }
+      const kf = kk[i] * fs;
+      let vx = (vel[ix] + (T[ix] - pos[ix]) * kf) * damp;
+      let vy = (vel[iy] + (T[iy] - pos[iy]) * kf) * damp;
+      let vz = (vel[iz] + (T[iz] - pos[iz]) * kf) * damp;
+      if(force){
+        const dx = pos[ix] - cx, dy = pos[iy] - cy, d2 = dx * dx + dy * dy;
+        if(d2 < R2){ const d = Math.sqrt(d2) + 1e-4, f = (1 - d / rad), ff = f * f * force * (0.6 + rnd[i]);
+          vx += dx / d * ff; vy += dy / d * ff; vz += (rnd[i] - 0.5) * ff * 3; hh[i] = 1; }
+      }
+      pos[ix] += vx * fs; pos[iy] += vy * fs; pos[iz] += vz * fs;
+      vel[ix] = vx; vel[iy] = vy; vel[iz] = vz;
+      /* a particle travelling between shapes fades out instead of streaking across the page;
+         only particles scattered by the cursor glow pink */
+      const sp = (vx * vx + vy * vy + vz * vz) / (fs * fs || 1);
+      hh[i] *= cool;
+      heat[i] = Math.max(boost, Math.min(1, sp * 900) * hh[i], heat[i] * cool * (hh[i] > 0.05 ? 1 : 0));
+      fly[i] = Math.min(1, sp * 2500) * (1 - hh[i]);
+    }
+    posAttr.needsUpdate = true; heatAttr.needsUpdate = true; litAttr.needsUpdate = true; flyAttr.needsUpdate = true;
+
+    /* star map: hit areas and tooltip follow the nodes */
+    const showHot = stars && !caseOpen && section === 'stars';
+    hotEl.classList.toggle('on', showHot);
+    if(showHot){
+      const links = hotEl.children;
+      for(let k = 0; k < nodes.length && k < links.length; k++){
+        const n = nodes[k];
+        v3.set(n.c[0], n.c[1], n.c[2] + fwd[k]).applyMatrix4(group.matrixWorld).project(camera);
+        const sx = (v3.x + 1) / 2 * vw, sy = (1 - v3.y) / 2 * vh, s = Math.max(44, n.r * gs / wpp * 2.6);
+        const el = links[k];
+        el.style.setProperty('--s', s.toFixed(0) + 'px');
+        el.style.transform = `translate(${(sx - s / 2).toFixed(1)}px,${(sy - s / 2).toFixed(1)}px)`;
+        el.classList.toggle('off', !match(k));
+        if(k === st.pub){
+          const tw = tip.offsetWidth, th = tip.offsetHeight;
+          let tx2 = sx + s / 2 + 10; if(tx2 + tw > vw - 10) tx2 = sx - s / 2 - 10 - tw;
+          tx2 = Math.max(10, tx2);
+          const ty2 = Math.min(vh - th - 10, Math.max(70, sy - th / 2));
+          tip.style.transform = `translate(${tx2.toFixed(1)}px,${ty2.toFixed(1)}px)`;
+        }
+      }
+    }
+
+    /* labels for the exploded boards */
+    if(mode === 'c-stack' && labelEls.length){
+      const L = stackL, g = gapFor(explode), op = Math.max(0, Math.min(1, (explode - 0.18) * 3));
+      const mob = isMobile(), colTop = caseCol.getBoundingClientRect().top;
+      for(let k = 0; k < L && k < labelEls.length; k++){
+        const [W, H] = stackExt[k] || [0.9, 0.9], y = ((L - 1) / 2 - k) * g;
+        let best = null;
+        for(const [qx, qz] of [[W, H], [W, -H], [-W, H], [-W, -H]]){
+          v3.set(qx, y, qz).applyMatrix4(group.matrixWorld).project(camera);
+          if(!best || v3.x > best[0]) best = [v3.x, v3.y];
+        }
+        const sx = (best[0] + 1) / 2 * vw + 10, sy = (1 - best[1]) / 2 * vh - 12;
+        const el = labelEls[k];
+        el.style.opacity = (mob && sy > colTop - 20) ? 0 : op;
+        el.style.transform = `translate(${Math.min(sx, vw - el.offsetWidth - 8).toFixed(1)}px,${sy.toFixed(1)}px)`;
+      }
+    }
+  }
+
+  let last = performance.now(), running = false, settle = 0;
+  function frame(now){
+    if(document.hidden){ running = false; return; }
+    requestAnimationFrame(frame);
+    const dt = Math.max(0, Math.min(0.05, (now - last) / 1000)); last = now;
+    const live = caseOpen && (st.mode === 'c-bb84' || (st.mode === 'c-sv' && st.cs && st.cs.play));
+    if(REDUCE){ if(st.dirty) settle = 3; if(settle <= 0) return; settle--; }
+    else if(live) st.dirty = true;
+    update(dt, now);
+    renderer.render(scene, camera);
+    st.dirty = false;
+  }
+  function start(){ if(running) return; running = true; last = performance.now(); requestAnimationFrame(frame); }
+  document.addEventListener('visibilitychange', () => { if(!document.hidden) start(); });
+  start();
+}
+
+renderAll();
+track();
+fromHash();
+/* ---------- hero: a mine bench above the name, with machines driving across it ---------- */
+(function mine(){
+  const cv = $('#mine'), heroEl = $('.hero'), stageEl = $('.hero .stage'), root = document.documentElement;
+  const ctx = cv.getContext('2d');
+  let W = 0, H = 0, dpr = 1, s = 20, g = null, terr = null, key = '', col = {}, running = false, raf = 0, last = 0, clock = 0, vis = true;
+
+  /* seeded random, so the benches keep their shape across redraws */
+  let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+
+  function readColors(){
+    const cs = getComputedStyle(root), v = n => cs.getPropertyValue(n).trim();
+    col = { ink: v('--ink'), dot: v('--dot'), bg: v('--bg'), line: v('--line'), muted: v('--muted') };
+  }
+
+  /* open-pit benches: flat shelves joined by ramps, eased at both ends */
+  function profile(){
+    seed = 7; g = new Float32Array(W + 2);
+    const lo = H * 0.5, hi = H * 0.74;
+    let x = 0, y = H * (0.58 + rnd() * 0.1);
+    while(x <= W + 1){
+      const flat = 110 + rnd() * 200;
+      for(let i = 0; i < flat && x <= W + 1; i++, x++) g[x] = y;
+      const run = 90 + rnd() * 80;
+      let rise = (rnd() < 0.5 ? -1 : 1) * Math.min(H * (0.06 + rnd() * 0.06), run * 0.12);
+      if(y + rise < lo || y + rise > hi) rise = -rise;
+      const y0 = y;
+      for(let i = 0; i < run && x <= W + 1; i++, x++){ const t = i / run; g[x] = y0 + rise * t * t * (3 - 2 * t); }
+      y = y0 + rise;
+    }
+  }
+  const gy = x => g[Math.max(0, Math.min(W, Math.round(x)))];
+
+  /* the ground, as a two-step dither that thins out towards the name */
+  function paintTerrain(){
+    terr = document.createElement('canvas'); terr.width = W * dpr; terr.height = H * dpr;
+    const t = terr.getContext('2d'); t.scale(dpr, dpr);
+    const B = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5], C = 3, sz = 2;
+    t.fillStyle = col.dot;
+    for(let cx = 0; cx * C < W; cx++){
+      const x = cx * C + 1, top = gy(x), fade = Math.max(24, H - top);
+      for(let cy = Math.floor(top / C); cy * C < H; cy++){
+        const d = cy * C - top; if(d < 0) continue;
+        const dens = d < C ? 1 : Math.max(0, 0.82 * (1 - d / fade)) ** 1.4 + (Math.abs(d - fade * 0.32) < C ? 0.35 : 0);
+        if(dens > (B[(cy & 3) * 4 + (cx & 3)] + 0.5) / 16) t.fillRect(cx * C, cy * C, sz, sz);
+      }
+    }
+  }
+
+  /* ---- machines, drawn in units: ground at y = 0, facing +x, about 1 unit tall ---- */
+  const P = (pts) => { ctx.beginPath(); ctx.moveTo(pts[0], pts[1]); for(let i = 2; i < pts.length; i += 2) ctx.lineTo(pts[i], pts[i+1]); ctx.closePath(); ctx.fill(); };
+  const R = (x, y, w, h) => ctx.fillRect(x, y, w, h);
+  function wheel(x, y, r, turn){
+    ctx.fillStyle = col.ink; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill();
+    ctx.fillStyle = col.bg; ctx.beginPath(); ctx.arc(x, y, r * 0.5, 0, 7); ctx.fill();
+    ctx.fillStyle = col.ink; ctx.beginPath(); ctx.arc(x, y, r * 0.2, 0, 7); ctx.fill();
+    ctx.strokeStyle = col.ink; ctx.lineWidth = r * 0.14;
+    for(let k = 0; k < 3; k++){ const a = turn + k * 2.094; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + Math.cos(a) * r * 0.5, y + Math.sin(a) * r * 0.5); ctx.stroke(); }
+  }
+  function track(x0, x1, h, run){
+    const r = h / 2;
+    ctx.fillStyle = col.ink; ctx.beginPath(); ctx.arc(x0 + r, r, r, Math.PI / 2, Math.PI * 1.5); ctx.arc(x1 - r, r, r, -Math.PI / 2, Math.PI / 2); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = col.bg; ctx.lineWidth = h * 0.16; ctx.setLineDash([h * 0.16, h * 0.22]); ctx.lineDashOffset = -run;
+    ctx.beginPath(); ctx.moveTo(x0 + r, h * 0.9); ctx.lineTo(x1 - r, h * 0.9); ctx.stroke();
+    ctx.lineDashOffset = run; ctx.beginPath(); ctx.moveTo(x0 + r, h * 0.1); ctx.lineTo(x1 - r, h * 0.1); ctx.stroke(); ctx.setLineDash([]);
+    ctx.fillStyle = col.bg; for(const cx of [x0 + r, x1 - r]){ ctx.beginPath(); ctx.arc(cx, r, r * 0.42, 0, 7); ctx.fill(); }
+  }
+  const arm = (x0, y0, x1, y1, w) => { ctx.strokeStyle = col.ink; ctx.lineWidth = w; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke(); };
+
+  const KINDS = {
+    /* ultra-class haul truck, loaded; the kind FrontRunner drives with no one aboard */
+    truck: { len: 2.1, back: 1.05, draw(run){
+      ctx.fillStyle = col.ink;
+      R(-0.88, 0.3, 1.86, 0.2);                                   // frame
+      P([-1.05, 0.46, -0.98, 0.98, 0.62, 1.02, 1.0, 1.02, 1.0, 0.95, 0.5, 0.9, 0.42, 0.46]); // dump body and canopy
+      ctx.fillStyle = col.dot; P([-0.9, 0.98, -0.6, 1.2, -0.25, 1.27, 0.1, 1.2, 0.45, 1.0]);   // the load
+      ctx.fillStyle = col.ink; R(0.5, 0.5, 0.36, 0.34);            // cab
+      ctx.fillStyle = col.bg; R(0.6, 0.6, 0.2, 0.16);              // window
+      ctx.fillStyle = col.ink; R(0.86, 0.28, 0.16, 0.42);          // grille
+      arm(0.92, 0.72, 0.7, 0.3, 0.035);                            // ladder
+      wheel(-0.58, 0.3, 0.3, run / 0.3); wheel(0.62, 0.3, 0.3, run / 0.3);
+    } },
+    /* hydraulic excavator on tracks, digging as it goes */
+    excavator: { len: 2.25, back: 0.8, draw(run, t){
+      track(-0.78, 0.72, 0.24, run * 3);
+      ctx.fillStyle = col.ink;
+      R(-0.1, 0.24, 0.3, 0.06);
+      P([-0.8, 0.32, -0.8, 0.62, 0.42, 0.62, 0.42, 0.3]);          // house and counterweight
+      R(0.12, 0.62, 0.32, 0.36);                                   // cab
+      ctx.fillStyle = col.bg; P([0.2, 0.7, 0.2, 0.9, 0.4, 0.9, 0.4, 0.7]);
+      const a = Math.sin(t * 0.9) * 0.18, b = Math.sin(t * 0.9 - 0.9) * 0.3;
+      const bx = 0.38, by = 0.55, L1 = 0.95, L2 = 0.72;
+      const ex = bx + Math.cos(0.78 + a) * L1, ey = by + Math.sin(0.78 + a) * L1;
+      const fx = ex + Math.cos(-1.15 + b) * L2, fy = ey + Math.sin(-1.15 + b) * L2;
+      arm(bx, by, ex, ey, 0.13); arm(ex, ey, fx, fy, 0.09);
+      ctx.save(); ctx.translate(fx, fy); ctx.rotate(-0.4 + b);
+      ctx.fillStyle = col.ink; P([-0.06, 0.05, 0.2, 0.06, 0.16, -0.2, 0.0, -0.18]); ctx.restore();
+    } },
+    /* crawler bulldozer, blade low, ripper behind */
+    dozer: { len: 1.85, back: 0.95, draw(run){
+      track(-0.72, 0.58, 0.26, run * 3);
+      ctx.fillStyle = col.ink;
+      P([-0.62, 0.26, -0.62, 0.56, 0.12, 0.6, 0.5, 0.5, 0.5, 0.26]); // body
+      R(-0.58, 0.56, 0.42, 0.4);                                      // cab
+      ctx.fillStyle = col.bg; R(-0.5, 0.66, 0.26, 0.2);
+      ctx.fillStyle = col.ink; R(0.2, 0.6, 0.06, 0.18);               // exhaust
+      P([0.74, 0.02, 0.84, 0.0, 0.9, 0.62, 0.8, 0.66]);               // blade
+      arm(0.3, 0.3, 0.8, 0.2, 0.07); arm(0.4, 0.5, 0.82, 0.52, 0.06);
+      arm(-0.62, 0.42, -0.86, 0.3, 0.07); arm(-0.86, 0.3, -0.9, 0.04, 0.06); // ripper
+    } },
+    /* wheel loader, bucket rising and falling */
+    loader: { len: 2.05, back: 0.85, draw(run, t){
+      ctx.fillStyle = col.ink;
+      P([-0.85, 0.3, -0.85, 0.66, -0.2, 0.7, -0.05, 0.42, 0.55, 0.42, 0.55, 0.3]); // rear and front frames
+      R(-0.42, 0.66, 0.36, 0.4);                                    // cab
+      ctx.fillStyle = col.bg; R(-0.34, 0.76, 0.22, 0.2);
+      const lift = 0.22 + (Math.sin(t * 0.8) * 0.5 + 0.5) * 0.4;
+      arm(0.1, 0.62, 0.92, lift, 0.1);
+      ctx.save(); ctx.translate(0.92, lift); ctx.rotate(Math.sin(t * 0.8) * 0.25);
+      ctx.fillStyle = col.ink; P([0.0, 0.2, 0.22, 0.18, 0.26, -0.16, -0.02, -0.14]); ctx.restore();
+      wheel(-0.5, 0.27, 0.27, run / 0.27); wheel(0.4, 0.27, 0.27, run / 0.27);
+    } }
+  };
+  const LINEUP = ['truck', 'excavator', 'truck', 'dozer', 'truck', 'loader'];
+  let fleet = [], loop = 1;
+
+  function plan(){
+    const gap = s * 1.6, margin = s * 2.6;
+    let x = 0; fleet = LINEUP.map(k => { const m = { k, at: x }; x += KINDS[k].len * s + gap; return m; });
+    loop = Math.max(x, W + margin * 2);
+    if(loop > x){ const extra = (loop - x) / LINEUP.length; fleet.forEach((m, i) => m.at += extra * i); }
+  }
+
+  function layout(){
+    const hr = heroEl.getBoundingClientRect(), sr = stageEl.getBoundingClientRect();
+    const stTop = sr.top - hr.top, cy = stTop + sr.height / 2;
+    let nameTop;
+    if(root.classList.contains('no-gl')){ const f = $('.fallback-name'); nameTop = f.getBoundingClientRect().top - hr.top; }
+    else { const ja = LANG === 'ja', nh = st.nameH || 0.2; nameTop = cy - Math.min(sr.width * (ja ? 0.34 : 0.47) * nh, sr.height * (ja ? 0.34 : 0.42)); }
+    const bottom = Math.round(nameTop - Math.max(10, sr.height * 0.02));
+    const topY = Math.round(Math.max(64, bottom - Math.min(240, sr.height * 0.5)));
+    W = Math.round(hr.width); H = Math.max(0, bottom - topY);
+    dpr = Math.min(devicePixelRatio || 1, 2);
+    cv.style.top = topY + 'px'; cv.style.height = H + 'px';
+    cv.width = W * dpr; cv.height = H * dpr;
+    s = Math.max(12, Math.min(isMobile() ? 24 : 36, H * 0.24));
+    if(H < 40){ terr = null; return; }
+    profile(); paintTerrain(); plan();
+  }
+
+  function draw(){
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, W, H);
+    if(!terr) return;
+    ctx.drawImage(terr, 0, 0, W, H);
+    const speed = s * 1.35, run = clock * speed;
+    for(const m of fleet){
+      const K = KINDS[m.k], span = K.len * s;
+      let x = ((m.at + run) % loop) - s * 2.6;     // left edge of the machine
+      const cx = x + K.back * s;
+      if(x > W + 4 || x + span < -4) continue;
+      const half = s * 0.7, a = Math.atan2(gy(cx + half) - gy(cx - half), half * 2);
+      ctx.save();
+      ctx.translate(cx, gy(cx) + 1); ctx.rotate(a); ctx.scale(s, -s);
+      K.draw(run / s, clock + m.at * 0.01);
+      ctx.restore();
+    }
+  }
+
+  function frame(now){
+    raf = 0;
+    if(!running) return;
+    const dt = Math.min(0.05, (now - (last || now)) / 1000); last = now;
+    const k = [innerWidth, innerHeight, LANG, st.nameAt, root.classList.contains('no-gl')].join('|');
+    if(k !== key){ key = k; layout(); }
+    clock += dt; draw();
+    raf = requestAnimationFrame(frame);
+  }
+  function setRunning(){
+    const on = vis && !document.hidden && !REDUCE;
+    if(on && !running){ running = true; last = 0; raf = requestAnimationFrame(frame); }
+    if(!on){ running = false; if(raf) cancelAnimationFrame(raf); raf = 0; }
+  }
+  function still(){ key = ''; readColors(); layout(); draw(); }
+
+  readColors();
+  new IntersectionObserver(es => { vis = es[0].isIntersecting; setRunning(); }).observe(heroEl);
+  document.addEventListener('visibilitychange', setRunning);
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { readColors(); key = ''; if(REDUCE) still(); });
+  if(REDUCE){
+    clock = 6; addEventListener('resize', still);
+    document.fonts.ready.then(still); still();
+    setInterval(() => { const k = [innerWidth, innerHeight, LANG, st.nameAt].join('|'); if(k !== key){ still(); key = k; } }, 1000);
+  }
+})();
+
+init3D().catch(() => document.documentElement.classList.add('no-gl'));
+}
+</script>
+</body>
+</html>
